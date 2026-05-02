@@ -1,0 +1,21 @@
+# macOS metadata
+.DS_Store
+
+# Per-machine / IDE
+.claude/
+.vscode/
+.idea/
+
+# Local-only secrets — NEVER commit these
+.dev.vars
+.env
+.env.local
+.env.*.local
+
+# Build / dependencies
+node_modules/
+dist/
+build/
+
+# Logs
+*.log

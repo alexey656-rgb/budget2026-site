@@ -1,0 +1,6 @@
+# Redirects for Cloudflare Pages / Netlify
+# The detailed analysis is now the homepage. /podroben URLs redirect to /.
+
+/podroben       /   301
+/podroben.html  /   301
+/podroben/      /   301

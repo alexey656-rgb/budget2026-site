@@ -66,16 +66,16 @@ You'll need: a credit/debit card, an email address, and this Mac.
 51. Press Enter.
 52. Press `⌘+V` to paste the files.
 53. Wait for the copy to finish (5–10 seconds).
-54. In the `budget2026-site` folder, find the file named `Calculator.html`.
-55. Right-click `Calculator.html`.
-56. Click **Rename**.
-57. Type `index.html`.
-58. Press Enter.
-59. If macOS asks "Are you sure?", click **Use .html**.
-60. Right-click `Calculator.original.html`. Click **Move to Bin**.
-61. Right-click the `screenshots` folder. Click **Move to Bin**.
-62. Right-click the `uploads` folder. Click **Move to Bin**.
-63. Right-click `budget_data.xlsx`. Click **Move to Bin**.
+54. In the `budget2026-site` folder, the live deployment uses these key files:
+    - **`index.html`** — the full retrospective; this is the homepage visitors land on.
+    - **`podroben.html`** — a tiny HTML page that 301-redirects to `/`. Kept so old `/podroben` links from social posts still work.
+    - **`_redirects`** — a one-line server config that tells Cloudflare Pages / Netlify to permanently redirect any request for `/podroben`, `/podroben.html`, or `/podroben/` to `/`.
+    All three must be present.
+55. *(Steps 55–59 from older versions of this guide asked you to rename `Calculator.html` to `index.html` — that's already been done for you. Skip ahead to step 60.)*
+60. Right-click `Calculator.original.html` (if present). Click **Move to Bin**.
+61. Right-click the `screenshots` folder (if present). Click **Move to Bin**.
+62. Right-click the `uploads` folder (if present). Click **Move to Bin**.
+63. Right-click `budget_data.xlsx` (if present). Click **Move to Bin**.
 
 ---
 

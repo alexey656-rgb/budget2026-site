@@ -93,7 +93,7 @@ section:first-of-type{border:none}
 .wrap{max-width:var(--max);margin:0 auto}
 .eyebrow + h2,.eyebrow + h1{margin-top:14px}
 h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.01em;line-height:1.15}
-h1{font-size:clamp(36px,5.2vw,60px)}
+h1{font-size:clamp(32px,4vw,46px)}
 h2{font-size:clamp(28px,3.6vw,42px)}
 h3{font-size:clamp(20px,2vw,24px);font-weight:600}
 p{max-width:62ch;color:var(--text-muted)}
@@ -103,12 +103,36 @@ p strong{color:var(--text)}
 
 /* ── HERO ── */
 section.hero{padding:140px 28px 80px;min-height:auto}
-.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:64px;align-items:center}
+.hero-grid{
+  display:grid;
+  grid-template-columns:45fr 55fr;
+  grid-template-areas:
+    "text  donut"
+    "meta  donut"
+    "cta   donut";
+  grid-template-rows:auto auto auto;
+  gap:24px 56px;
+  align-items:start;
+}
+.hero-grid > .hero-text{grid-area:text}
+.hero-grid > .hero-donut{grid-area:donut;align-self:center;justify-self:center;width:100%}
+.hero-grid > .hero-meta{grid-area:meta;margin-top:8px}
+.hero-grid > .hero-cta{grid-area:cta;justify-self:start;margin-top:0}
 .hero-meta{font-family:var(--sans);font-size:12px;color:var(--text-dim);margin-top:32px;display:flex;gap:24px;flex-wrap:wrap}
 .hero-meta b{color:var(--text-muted);font-weight:500;margin-right:6px}
 .hero-cta{display:inline-flex;align-items:center;gap:10px;margin-top:36px;padding:12px 22px;font-family:var(--sans);font-size:13px;font-weight:500;color:var(--bg);background:var(--accent);border:none;border-radius:4px;cursor:pointer;text-decoration:none;transition:background .15s}
 .hero-cta:hover{background:#f0b840}
-@media(max-width:880px){.hero-grid{grid-template-columns:1fr;gap:32px}}
+@media(max-width:880px){
+  .hero-grid{
+    grid-template-columns:1fr;
+    grid-template-areas:
+      "text"
+      "donut"
+      "meta"
+      "cta";
+    gap:24px;
+  }
+}
 
 /* ── SEGMENT DETAIL CARD ── */
 .segment-detail{
@@ -116,15 +140,21 @@ section.hero{padding:140px 28px 80px;min-height:auto}
   border:1px solid var(--border);position:relative;
   opacity:0;transform:translateY(-6px) scale(.98);
   transform-origin:top center;pointer-events:none;
-  max-height:0;overflow:hidden;
+  max-height:0;overflow:hidden;visibility:hidden;
   transition:opacity .28s cubic-bezier(.2,.8,.2,1),
              transform .28s cubic-bezier(.2,.8,.2,1),
              max-height .28s cubic-bezier(.2,.8,.2,1),
-             padding .28s cubic-bezier(.2,.8,.2,1);
+             padding .28s cubic-bezier(.2,.8,.2,1),
+             visibility 0s linear .28s;
 }
 .segment-detail.visible{
   opacity:1;transform:none;pointer-events:auto;
-  max-height:400px;padding:22px 24px;
+  max-height:600px;padding:22px 24px;visibility:visible;
+  transition:opacity .28s cubic-bezier(.2,.8,.2,1),
+             transform .28s cubic-bezier(.2,.8,.2,1),
+             max-height .28s cubic-bezier(.2,.8,.2,1),
+             padding .28s cubic-bezier(.2,.8,.2,1),
+             visibility 0s linear 0s;
 }
 .sd-close{
   position:absolute;top:8px;right:8px;
@@ -136,6 +166,10 @@ section.hero{padding:140px 28px 80px;min-height:auto}
 .sd-header{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding-right:32px}
 .sd-dot{width:14px;height:14px;border-radius:3px;flex-shrink:0}
 .sd-name{font-family:var(--serif);font-size:20px;font-weight:600;color:var(--text);line-height:1.2}
+.sd-flag{
+  font-family:var(--sans);font-size:10px;font-weight:600;color:var(--crisis);
+  letter-spacing:.08em;text-transform:uppercase;margin-left:auto;flex-shrink:0;
+}
 .sd-stats{display:flex;gap:28px;margin-bottom:14px;flex-wrap:wrap;
   font-family:var(--sans);font-variant-numeric:tabular-nums;
   padding-bottom:14px;border-bottom:1px solid var(--border);
@@ -149,55 +183,35 @@ section.hero{padding:140px 28px 80px;min-height:auto}
 .bd-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;background:rgba(255,255,255,.02)}
 
 /* ── DONUT ── */
-.dc-hint{font-family:var(--sans);font-size:11px;color:var(--text-dim);letter-spacing:.04em;margin-top:14px;transition:opacity .25s}
+/* Text lives INSIDE the SVG as <text> elements at fixed viewBox coordinates,
+   so it scales 1:1 with the donut at every screen size and never drifts. */
 .donut-card.dimmed .dc-hint{opacity:0}
-.donut-card{position:relative;aspect-ratio:1;max-width:480px;margin:0 auto;width:100%}
+.donut-card{position:relative;aspect-ratio:1;max-width:600px;margin:0 auto;width:100%}
+@media(min-width:769px) and (max-width:1023px){.donut-card{max-width:520px}}
 
 /* Right column = donut + segment detail; stacks on mobile, side-by-side on wide screens */
-.hero-grid > div:nth-of-type(2){display:flex;flex-direction:column;align-items:center;gap:16px}
-@media(min-width:1100px){
-  .hero-grid > div:nth-of-type(2){flex-direction:row;align-items:center;gap:28px;justify-content:flex-start}
-  .hero-grid > div:nth-of-type(2) .donut-card{flex:0 0 340px;max-width:340px}
-  .hero-grid > div:nth-of-type(2) .donut-center{padding:32px}
-  .hero-grid > div:nth-of-type(2) .donut-center .dc-num{font-size:22px;letter-spacing:-.01em}
-  .hero-grid > div:nth-of-type(2) .donut-center .dc-pct{font-size:26px}
-  .hero-grid > div:nth-of-type(2) .donut-center .dc-lbl{font-size:13px;margin-top:6px}
-  .hero-grid > div:nth-of-type(2) .donut-center .dc-hint{font-size:10px;margin-top:10px;max-width:140px;line-height:1.4}
-  .hero-grid > div:nth-of-type(2) .segment-detail{
-    flex:0 0 0;width:0;margin-top:0;max-height:0;
-    aspect-ratio:1/1;align-self:center;
-    transform:translateX(-10px) scale(.94);
-  }
-  .hero-grid > div:nth-of-type(2) .segment-detail.visible{
-    flex:0 0 260px;width:260px;max-height:260px;
-    transform:translateX(0) scale(1);
-  }
-}
+.hero-grid > div:nth-of-type(2){display:flex;flex-direction:column;align-items:center;gap:18px}
+.hero-grid > div:nth-of-type(2) .segment-detail{width:100%;max-width:600px}
 #donut{display:block;width:100%;height:100%;overflow:visible}
 .donut-path{cursor:pointer;transition:opacity .25s ease,filter .25s ease}
 .donut-path:hover{filter:brightness(1.4)}
 .donut-path.dim{opacity:.18}
-.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;padding:48px}
-.dc-num{font-family:var(--sans);font-size:clamp(26px,3.4vw,36px);font-weight:600;color:var(--text);letter-spacing:-.02em;line-height:1}
-.dc-lbl{font-size:14px;font-style:italic;color:var(--text-muted);margin-top:8px;line-height:1.3}
-.dc-pct{font-family:var(--sans);font-weight:600;color:var(--accent);font-size:clamp(28px,3.8vw,40px);letter-spacing:-.02em}
-.dc-title{font-family:var(--serif);font-size:clamp(22px,2.6vw,30px);font-weight:600;color:var(--text);line-height:1.15;letter-spacing:-.01em}
-.dc-sub{font-family:var(--sans);font-variant-numeric:tabular-nums;font-size:13px;color:var(--text-muted);margin-top:10px}
+.donut-center{pointer-events:none}
+.dc-num{font-family:var(--sans);font-size:38px;font-weight:600;fill:var(--text);letter-spacing:-.5px}
+.dc-lbl{font-family:var(--serif);font-size:18px;font-style:italic;fill:var(--text-muted)}
+.dc-pct{font-family:var(--sans);font-size:64px;font-weight:600;fill:var(--accent);letter-spacing:-1px}
+.dc-sub{font-family:var(--sans);font-size:15px;fill:var(--text-dim)}
+.dc-hint{font-family:var(--sans);font-size:13px;fill:var(--text-dim);letter-spacing:.4px;transition:opacity .25s}
 
 /* ── BREAKDOWN TABLE ── */
-.breakdown{margin-top:56px;border-top:1px solid var(--border);padding-top:0}
-.bd-disclosure{margin:0;padding:0}
-.bd-disclosure summary{cursor:pointer;list-style:none;padding:18px 0;display:flex;align-items:center;justify-content:space-between;gap:16px;font-family:var(--sans);font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted);transition:color .15s}
-.bd-disclosure summary::-webkit-details-marker{display:none}
-.bd-disclosure summary::marker{display:none;content:""}
-.bd-disclosure summary:hover{color:var(--text)}
-.bd-disclosure summary .bd-arrow{font-size:14px;letter-spacing:0;color:var(--text-dim);transition:transform .2s}
-.bd-disclosure[open] summary .bd-arrow{transform:rotate(180deg);color:var(--accent)}
-.bd-grid{margin-top:16px;display:grid;grid-template-columns:1.4fr 1fr;gap:48px;padding-bottom:8px}
-@media(max-width:880px){.bd-grid{grid-template-columns:1fr;gap:32px}}
-.bd-list{list-style:none;display:flex;flex-direction:column}
+.breakdown{margin-top:64px}
+.bd-intro{max-width:62ch}
+.bd-intro h3{margin-top:8px}
+.bd-intro p{margin-top:14px;font-size:15px}
+.bd-list{list-style:none;display:grid;grid-template-columns:1fr 1fr;column-gap:48px;margin-top:28px}
+@media(max-width:720px){.bd-list{grid-template-columns:1fr}}
 .bd-row{
-  display:grid;grid-template-columns:14px 1fr auto;align-items:center;gap:14px;
+  display:grid;grid-template-columns:14px 1fr auto auto;align-items:center;gap:14px;
   padding:12px 0;border-bottom:1px solid var(--border);cursor:pointer;
   transition:background .12s;
 }
@@ -205,7 +219,22 @@ section.hero{padding:140px 28px 80px;min-height:auto}
 .bd-row.active{background:var(--accent-dim)}
 .bd-dot{width:10px;height:10px;border-radius:2px}
 .bd-name{font-size:15px;color:var(--text)}
+.bd-flag{font-family:var(--sans);font-size:10px;font-weight:600;color:var(--crisis);letter-spacing:.06em}
 .bd-pct{font-family:var(--sans);font-size:14px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--text-muted);min-width:54px;text-align:right}
+
+/* ── FLAGS GRID ── */
+.flags-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin-top:48px;background:var(--border);border:1px solid var(--border)}
+@media(max-width:720px){.flags-grid{grid-template-columns:1fr}}
+.flag{background:var(--bg);padding:36px 32px;display:flex;flex-direction:column;gap:14px;min-height:280px}
+.flag-tag{font-family:var(--sans);font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--crisis)}
+.flag-num{font-family:var(--sans);font-size:clamp(48px,6vw,76px);font-weight:600;color:var(--text);letter-spacing:-.04em;line-height:.95;font-variant-numeric:tabular-nums}
+.flag-num.warn{color:var(--crisis)}
+.flag-num small{font-size:.42em;color:var(--text-muted);font-weight:500;margin-left:6px;letter-spacing:0}
+.flag-h{font-size:18px;line-height:1.4;color:var(--text)}
+.flag-h em{color:var(--accent);font-style:italic}
+.flag-body{font-size:14px;color:var(--text-muted);margin-top:auto;padding-top:14px;border-top:1px solid var(--border);line-height:1.6}
+.flag-body a{color:var(--accent);text-decoration:none;border-bottom:1px solid var(--accent-border)}
+.flag-body a:hover{border-color:var(--accent)}
 
 /* ── DEBT CHART ── */
 .debt-chart{margin-top:36px;height:380px;position:relative}
@@ -256,8 +285,8 @@ section.hero{padding:140px 28px 80px;min-height:auto}
 }
 @media(max-width:720px){.aftermath{grid-template-columns:1fr;gap:24px;padding:28px}}
 .am-num{font-family:var(--sans);font-size:clamp(48px,6vw,76px);font-weight:600;color:var(--accent);letter-spacing:-.04em;line-height:1}
-.am-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:20px}
-@media(max-width:560px){.am-grid{grid-template-columns:repeat(3,1fr);gap:12px}.am-cell-num{font-size:18px}}
+.am-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;margin-top:20px}
+@media(max-width:560px){.am-grid{grid-template-columns:repeat(2,1fr);gap:12px}.am-cell-num{font-size:18px}}
 .am-cell-num{font-family:var(--sans);font-size:22px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
 .am-cell-lbl{font-family:var(--sans);font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-top:4px}
 .am-cities{font-family:var(--sans);font-size:11px;color:var(--text-dim);letter-spacing:.04em;margin-top:18px;line-height:1.8}
@@ -288,32 +317,54 @@ section.hero{padding:140px 28px 80px;min-height:auto}
 .src-card{padding:24px;background:var(--surface);border:1px solid var(--border)}
 .src-card h3{font-size:16px;margin-bottom:14px}
 .src-card ul{list-style:none}
-.src-card li{padding:8px 0;border-bottom:1px solid var(--border);font-size:14px;color:var(--text-muted)}
+.src-card li{padding:8px 0;border-bottom:1px solid var(--border);font-size:14px;color:var(--text-muted);line-height:1.5}
 .src-card li:last-child{border:none}
-.src-card a{color:var(--accent);text-decoration:none;border-bottom:1px solid var(--accent-border)}
-.src-card a:hover{border-color:var(--accent)}
+.src-card a{color:var(--text-muted);text-decoration:none;border-bottom:1px solid var(--border-strong);transition:color .15s,border-color .15s}
+.src-card a:hover{color:var(--accent);border-color:var(--accent)}
 
-/* download block */
-.download-block{
-  margin-top:36px;display:flex;align-items:center;gap:24px;flex-wrap:wrap;
-  padding:24px 28px;background:var(--accent-dim);border:1px solid var(--accent-border);
-}
-.download-icon{
-  flex-shrink:0;width:44px;height:44px;border-radius:50%;
-  background:var(--accent);color:var(--bg);
-  display:flex;align-items:center;justify-content:center;
-  font-family:var(--sans);font-size:22px;font-weight:600;
-}
-.download-text{flex:1;min-width:240px}
-.download-text h3{font-size:17px;font-weight:600;color:var(--text);margin-bottom:4px}
-.download-text p{font-size:14px;color:var(--text-muted);max-width:none}
-.download-cta{
-  display:inline-flex;align-items:center;gap:8px;padding:12px 20px;
-  background:var(--accent);color:var(--bg);text-decoration:none;border-radius:4px;
-  font-family:var(--sans);font-size:14px;font-weight:500;
-  transition:background .15s;
-}
-.download-cta:hover{background:#f0b840}
+/* Sources — prominent + expandable */
+.src-prominent{margin-top:32px}
+.sources-more{margin-top:14px}
+.sources-more > summary{cursor:pointer;list-style:none;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-family:var(--sans);font-size:13px;font-weight:500;letter-spacing:.04em;color:var(--text-muted);background:var(--surface);border:1px solid var(--border);border-radius:4px;transition:color .15s,background .15s,border-color .15s}
+.sources-more > summary::-webkit-details-marker{display:none}
+.sources-more > summary:hover,.sources-more > summary:focus-visible{color:var(--text);background:var(--surface-2);border-color:var(--border-strong);outline:none}
+.sources-more > summary .bd-arrow{font-size:14px;color:var(--text-dim);transition:transform .2s;letter-spacing:0}
+.sources-more[open] > summary{border-radius:4px 4px 0 0;border-bottom:none}
+.sources-more[open] > summary .bd-arrow{transform:rotate(180deg);color:var(--accent)}
+.src-extra{border-radius:0 0 4px 4px;border-top:none}
+.src-extra h4{font-family:var(--sans);font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.src-extra ul{list-style:none}
+
+/* Combined download + license block — muted, matches the source cards */
+.data-license{margin-top:24px;background:var(--surface);border:1px solid var(--border);border-radius:4px;font-family:var(--sans)}
+.dl-download{display:flex;align-items:center;gap:16px;padding:16px 20px;color:var(--text);text-decoration:none;border-bottom:1px solid var(--border);transition:background .15s}
+.dl-download:hover{background:var(--surface-2)}
+.dl-icon{flex-shrink:0;width:34px;height:34px;border-radius:50%;background:var(--surface-2);border:1px solid var(--border-strong);color:var(--text);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600}
+.dl-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--text-muted)}
+.dl-info strong{font-size:14px;font-weight:600;color:var(--text)}
+.dl-cta{flex-shrink:0;padding:6px 12px;font-size:12px;font-weight:500;color:var(--text-muted);background:var(--surface-2);border:1px solid var(--border-strong);border-radius:4px;letter-spacing:.04em;text-transform:uppercase}
+.dl-download:hover .dl-cta{color:var(--text);border-color:var(--accent-border)}
+.dl-license{padding:14px 20px;font-size:13px;line-height:1.55;color:var(--text-muted);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.dl-license-tag{font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--text-dim);flex-shrink:0}
+.dl-license strong{color:var(--text);font-weight:600}
+@media(max-width:560px){.dl-download{flex-wrap:wrap;gap:12px}.dl-cta{margin-left:auto}}
+
+/* Appendix row — sources-more + data-license side-by-side, compact */
+.appendix-row{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:24px;align-items:start}
+.appendix-row .sources-more,
+.appendix-row .data-license{margin-top:0}
+.appendix-row .sources-more > summary{padding:10px 14px;font-size:12px;background:var(--accent-dim);border-color:var(--accent-border);border-left:3px solid var(--accent);color:var(--text)}
+.appendix-row .sources-more[open] > summary{border-bottom-color:var(--accent-border)}
+.appendix-row .src-extra{padding:14px 16px}
+.appendix-row .src-extra li{font-size:12.5px;padding:6px 0}
+.appendix-row .src-extra h4{font-size:10px;margin-bottom:8px}
+.appendix-row .dl-download{padding:10px 14px;gap:12px}
+.appendix-row .dl-icon{width:28px;height:28px;font-size:14px}
+.appendix-row .dl-info{font-size:12px}
+.appendix-row .dl-info strong{font-size:13px}
+.appendix-row .dl-cta{padding:4px 9px;font-size:11px}
+.appendix-row .dl-license{padding:10px 14px;font-size:12px}
+@media(max-width:720px){.appendix-row{grid-template-columns:1fr;gap:14px}}
 
 /* ── CONTACT ── */
 .contact-card{
@@ -408,6 +459,7 @@ footer .footer-inner{max-width:var(--max);margin:0 auto;width:100%;display:flex;
   <div class="brand"><span>●</span><span data-i18n="nav.brand">Бюджет 2026 · Ретроспекция</span></div>
   <div class="toc">
     <a href="#ch-overview" data-i18n="nav.overview">Обзор</a>
+    <a href="#ch-flags" data-i18n="nav.flags">Червените флагове</a>
     <a href="#ch-debt" data-i18n="nav.debt">Дългът</a>
     <a href="#ch-protest" data-i18n="nav.protest">Протестът</a>
     <a href="#ch-why" data-i18n="nav.why">Изводи</a>
@@ -423,6 +475,7 @@ footer .footer-inner{max-width:var(--max);margin:0 auto;width:100%;display:flex;
 </nav>
 <div class="mobile-menu" id="mobileMenu" role="navigation" aria-label="Главна навигация" data-i18n="nav.mainNav" data-i18n-attr="aria-label">
   <a href="#ch-overview" data-i18n="nav.overview">Обзор</a>
+  <a href="#ch-flags" data-i18n="nav.flags">Червените флагове</a>
   <a href="#ch-debt" data-i18n="nav.debt">Дългът</a>
   <a href="#ch-protest" data-i18n="nav.protest">Протестът</a>
   <a href="#ch-why" data-i18n="nav.why">Изводи</a>
@@ -434,36 +487,32 @@ footer .footer-inner{max-width:var(--max);margin:0 auto;width:100%;display:flex;
 <section class="hero" id="ch-overview">
   <div class="wrap">
     <div class="hero-grid">
-      <div>
-        <div class="eyebrow" data-i18n="hero.eyebrow">Ретроспекция · 27 април 2026</div>
-        <h1 data-i18n="hero.h1">Близо 6 месеца по-късно —<br>защо се оттегли бюджет 2026?</h1>
+      <div class="hero-text">
+        <div class="eyebrow" data-i18n="hero.eyebrow">Ретроспекция · 27 април 2026 г.</div>
+        <h1 data-i18n="hero.h1">Близо 6 месеца по-късно — защо се оттегли бюджет 2026?</h1>
         <p class="lede" data-i18n="hero.lede">
           На <strong>3 ноември 2025 г.</strong> Министерството на финансите публикува проектозакона за държавен бюджет 2026, първият съставен изцяло в евро.
-          Месец по-късно, на <strong>1 декември</strong>, около <strong>100 000 души</strong> излязоха на улиците в цяла България. Под натиск, бюджетът беше оттеглен за преработка.
+          Месец по-късно, на <strong>1 декември</strong>, около <strong>100 000 души</strong> излязоха на улиците в цяла България. Под натиск, бюджетът беше оттеглен за преработка.
           Шест месеца по-късно числата от този бюджет още обясняват случилото се.
         </p>
-        <div class="hero-meta">
-          <div><b data-i18n="hero.totalLbl">Общ обем</b><span class="mono" data-i18n="hero.totalVal">34 752 993 хил. €</span></div>
-          <div><b data-i18n="hero.defLbl">Дефицит</b><span class="mono crisis" data-i18n="hero.defVal">−4,38 млрд. €</span></div>
-          <div><b data-i18n="hero.debtLbl">Дълг 2026</b><span class="mono crisis" data-i18n="hero.debtVal">30,6% БВП<small style="color:var(--text-dim);font-size:.8em;margin-left:6px">прогноза ЕК</small></span></div>
-        </div>
-        <a class="hero-cta" href="#ch-debt" data-i18n="hero.cta">Виж графиката на дълга ↓</a>
       </div>
 
-      <div>
+      <div class="hero-donut">
         <div class="donut-card">
-          <svg id="donut" viewBox="0 0 500 500" aria-label="Разпределение на бюджет 2026" data-i18n="hero.donutAria" data-i18n-attr="aria-label"></svg>
-          <div class="donut-center" id="donut-center">
-            <div class="dc-title">Къде отиват парите</div>
-            <div class="dc-sub">34,75 млрд. € · Бюджет 2026</div>
-            <div class="dc-hint" id="dc-hint">Натисни перо за подробности</div>
-          </div>
+          <svg id="donut" viewBox="0 0 500 500" aria-label="Разпределение на бюджет 2026" data-i18n="hero.donutAria" data-i18n-attr="aria-label">
+            <g class="donut-center" id="donut-center">
+              <text class="dc-num"  x="250" y="240" text-anchor="middle" dominant-baseline="middle">34,75 млрд. €</text>
+              <text class="dc-lbl"  x="250" y="280" text-anchor="middle" dominant-baseline="middle">Бюджет 2026</text>
+              <text class="dc-hint" id="dc-hint" x="250" y="310" text-anchor="middle" dominant-baseline="middle">Натисни за подробности</text>
+            </g>
+          </svg>
         </div>
         <div class="segment-detail" id="segmentDetail" role="region" aria-live="polite" aria-label="Детайли за избраното перо" data-i18n="hero.segDetailAria" data-i18n-attr="aria-label">
           <button class="sd-close" id="sdClose" aria-label="Затвори" data-i18n="hero.closeAria" data-i18n-attr="aria-label">×</button>
           <div class="sd-header">
             <span class="sd-dot" id="sdDot"></span>
             <span class="sd-name" id="sdName"></span>
+            <span class="sd-flag" id="sdFlag"></span>
           </div>
           <div class="sd-stats">
             <div class="sd-stat"><span class="sd-stat-num" id="sdPct"></span><span class="sd-stat-lbl" data-i18n="hero.ofBudget">от бюджета</span></div>
@@ -472,23 +521,55 @@ footer .footer-inner{max-width:var(--max);margin:0 auto;width:100%;display:flex;
           <p class="sd-context" id="sdContext"></p>
         </div>
       </div>
+
+      <a class="hero-cta" href="#ch-flags" data-i18n="hero.cta">Виж подробностите ↓</a>
     </div>
 
     <div class="breakdown">
-      <details class="bd-disclosure">
-        <summary>
-          <span data-i18n="bd.summary">Пълна разбивка по пера</span>
-          <span class="bd-arrow" aria-hidden="true">▾</span>
-        </summary>
-        <div class="bd-grid">
-          <div>
-            <p style="font-size:15px" data-i18n="bd.p">
-              Избери перо за повече контекст.
-            </p>
-          </div>
-          <ul class="bd-list" id="bd-list"></ul>
-        </div>
-      </details>
+      <div class="bd-intro">
+        <div class="eyebrow" data-i18n="bd.eyebrow">Разпределение по пера</div>
+        <h3 data-i18n="bd.h3">Къде отиват парите</h3>
+        <p data-i18n="bd.p">Натисни категория за подробности.</p>
+      </div>
+      <ul class="bd-list" id="bd-list"></ul>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ FOUR FLAGS ════════ -->
+<section id="ch-flags">
+  <div class="wrap">
+    <div class="eyebrow" data-i18n="flags.eyebrow">Червените флагове</div>
+    <h2 data-i18n="flags.h2">Четири числа, около които<br>се образува протестът.</h2>
+    <p style="margin-top:20px" data-i18n="flags.intro">
+      Не става дума за общия размер на бюджета — той е сравним с този на съседни европейски държави. Гражданският натиск се концентрира върху четири конкретни решения за разпределение —
+      всяко от тях <strong>обозримо</strong> срещу инвестицията в образование и наука.
+    </p>
+
+    <div class="flags-grid">
+      <div class="flag">
+        <div class="flag-tag" data-i18n="flag1.tag">Полиция · образование</div>
+        <div class="flag-num warn" data-i18n="flag1.num">2,77×</div>
+        <div class="flag-h" data-i18n="flag1.h">Бюджетът на <em>МВР</em> е почти <em>3 пъти</em> по-голям от целия бюджет на образованието и науката (МОН).</div>
+      </div>
+
+      <div class="flag">
+        <div class="flag-tag" data-i18n="flag2.tag">НСО · университети</div>
+        <div class="flag-num warn">&gt;3</div>
+        <div class="flag-h" data-i18n="flag2.h">Охраната на политиците (<em>НСО</em>) струва повече от три по-малки университета, взети заедно.</div>
+      </div>
+
+      <div class="flag">
+        <div class="flag-tag" data-i18n="flag3.tag">Висше образование и наука</div>
+        <div class="flag-num warn">2,38%</div>
+        <div class="flag-h" data-i18n="flag3.h">Толкова отива за <em>целия бюджет на МОН</em> — училища, университети, БАН и наука, взети заедно.</div>
+      </div>
+
+      <div class="flag">
+        <div class="flag-tag" data-i18n="flag4.tag">Лихви по дълга</div>
+        <div class="flag-num warn" data-i18n="flag4.num">1,07 млрд. €</div>
+        <div class="flag-h" data-i18n="flag4.h">Само <em>лихвите</em> по натрупания дълг — пари, които не финансират нито една услуга.</div>
+      </div>
     </div>
   </div>
 </section>
@@ -519,8 +600,8 @@ footer .footer-inner{max-width:var(--max);margin:0 auto;width:100%;display:flex;
       <div class="de-block">
         <div class="de-h" data-i18n="debt.exp1H">Не нивото — посоката</div>
         <p data-i18n="debt.exp1P">
-          Дългът сам по себе си не е проблем — почти всяка държава има такъв и в абсолютни стойности България остава с един от <strong>най-ниските в ЕС</strong>, далеч под Маастрихтския праг от 60% и под средното за ЕС (~88%).
-          Проблемът е в <strong>скоростта на нарастване</strong>. От стабилен коридор около 22–25% между 2017 и 2024 г., дългът скача с <strong>+6 пункта за 2025 г.</strong> заради рефинансиране и капиталови вливания в Българския енергиен холдинг (БЕХ) и Българската банка за развитие (ББР), две държавни компании, които натрупаха задължения, а бюджетът трябваше да ги покрие.
+          Дългът сам по себе си не е проблем — почти всяка държава има такъв и в абсолютни стойности България остава с един от <strong>най-ниските в ЕС</strong>, далеч под Маастрихтския праг от 60% и под средното за ЕС-27 от около 84% и за еврозоната около 90%.
+          Проблемът е в скоростта. От стабилен коридор около 22–25% между 2017 и 2024 г., дългът скача с <strong>+6 пункта за 2025 г.</strong> заради рефинансиране и капиталови вливания в Българския енергиен холдинг (БЕХ) и Българската банка за развитие (ББР), две държавни компании, които натрупаха задължения, а бюджетът трябваше да ги покрие.
         </p>
       </div>
 
@@ -554,17 +635,16 @@ footer .footer-inner{max-width:var(--max);margin:0 auto;width:100%;display:flex;
     <div class="aftermath">
       <div>
         <div class="eyebrow" data-i18n="prot.summary">Обобщение</div>
-        <div class="am-num" style="margin-top:10px" data-i18n="prot.amNum">≈ 100 000</div>
+        <div class="am-num" style="margin-top:10px" data-i18n="prot.amNum">≈ 100 000</div>
         <div style="font-family:var(--sans);font-size:13px;color:var(--text-muted);margin-top:8px" data-i18n="prot.amLbl">души в цяла България</div>
       </div>
       <div>
         <div class="am-grid">
-          <div><div class="am-cell-num" data-i18n="prot.cell1Num">до 80 000</div><div class="am-cell-lbl" data-i18n="prot.cell1Lbl">в София</div></div>
           <div><div class="am-cell-num">14+</div><div class="am-cell-lbl" data-i18n="prot.cell2Lbl">града в страната</div></div>
-          <div><div class="am-cell-num">5+</div><div class="am-cell-lbl" data-i18n="prot.cell3Lbl">столици в чужбина</div></div>
+          <div><div class="am-cell-num">Виена +</div><div class="am-cell-lbl" data-i18n="prot.cell3Lbl">и солидарни протести в Европа</div></div>
         </div>
         <div class="am-cities" data-i18n="prot.cities">
-          София · Пловдив · Варна · Бургас · Русе · Плевен · Стара Загора · Велико Търново · Добрич · Благоевград · Сливен · Шумен · Ямбол
+          София · Пловдив · Варна · Бургас · Русе · Плевен · Стара Загора · Велико Търново · Добрич · Благоевград · Сливен · Шумен · Ямбол · Видин
         </div>
       </div>
     </div>
@@ -577,7 +657,7 @@ footer .footer-inner{max-width:var(--max);margin:0 auto;width:100%;display:flex;
     <div class="eyebrow" data-i18n="why.eyebrow">Изводи</div>
     <h2 data-i18n="why.h2">Какво всъщност изкара хората на улиците</h2>
     <p style="margin-top:20px" data-i18n="why.lead">
-      Бюджет 2026 (консолидирана фискална програма на МФ) възлиза на около <strong>45,8% от БВП</strong> — практически на средното равнище за ЕС-27 от <strong>49,5% от БВП</strong>. Самият централен държавен бюджет е около <strong>14,2% от БВП</strong>. Не става дума за общия размер на бюджета — той е сравним с този на съседни европейски държави. Хората не излязоха заради общата сума, а заради начина, по който се разпределят тези пари.
+      Бюджет 2026 възлиза на около <strong>45,8% от БВП</strong> — практически на средното за ЕС-27 от <strong>49,5%</strong>. Размерът не беше проблемът. Хората не излязоха заради общата сума, а заради къде отиват тези пари. Четирите числа по-долу не са случайни. Това е един и същ модел.
     </p>
 
     <div class="why-list">
@@ -589,8 +669,8 @@ footer .footer-inner{max-width:var(--max);margin:0 auto;width:100%;display:flex;
             За МВР, за охраната, за лихвите държавата вече се е подписала. Те растат сами, без някой да гласува за тях. Образованието, науката, здравеопазването нямат такъв автоматизъм. Те получават повече само ако някой реши. Тази година това решение не бе взето.
           </p>
           <p style="margin-top:14px" data-i18n="why.01p2">
-            В същото време <strong>осигурителната тежест върху труда</strong> — общият дял данъци и осигуровки върху всеки изработен лев — се повишава от <strong>41,3% на 43,2%</strong>. На практика: при брутна заплата от 1 000 лв., държавата задържа около <strong>19 лв. повече</strong> на месец на човек.
-            Същевременно разходите за заплати в публичния сектор растат с <strong>886 млн. €</strong> — сума, <em>по-голяма от целия годишен бюджет на МОН (826 млн. €)</em>. Тоест ръстът на администрацията за една година надхвърля колкото държавата отделя за всичкото си висше образование и наука. Около 2,3 милиона работещи в частния сектор покриват тази разлика.
+            В същото време <strong>осигурителната тежест върху труда</strong> — данъци плюс осигуровки върху всеки изработен лев — се повишава от <strong>41,3% на 43,2%</strong>. На практика: при брутна заплата от 1 000 лв., държавата задържа около <strong>19 лв. повече</strong> на месец на човек.
+            Същевременно разходите за заплати в публичния сектор растат с <strong>886 млн. €</strong> — сума, <em>по-голяма от целия годишен бюджет на МОН (826 млн. €)</em>. Тоест ръстът на администрацията за една година надхвърля колкото държавата отделя за всичкото си висше образование и наука. Около 2,2 милиона заети в частния сектор покриват тази разлика.
           </p>
         </div>
       </div>
@@ -601,7 +681,7 @@ footer .footer-inner{max-width:var(--max);margin:0 auto;width:100%;display:flex;
           <h3 data-i18n="why.02h">Демографският часовник</h3>
           <p data-i18n="why.02p">
             Най-голямото перо в бюджета — <strong>пенсии и ДОО (Държавно обществено осигуряване)</strong> — поглъща <strong>6,83 млрд. €</strong>, или 19,7% от целия бюджет. Това е системата, която изплаща държавните пенсии, болничните и обезщетенията — и тя е под все по-силен натиск: работещите намаляват, пенсионерите растат, младите емигрират.
-            Това не е проблем, създаден от един бюджет — но е проблем, който всеки следващ бюджет трябва да решава с реформа, а не с поредно повишаване на осигуровките.
+            Това не е проблем на един бюджет. Но всеки следващ бюджет трябва да го решава с реформа — не с поредно повишаване на осигуровките.
           </p>
         </div>
       </div>
@@ -611,13 +691,10 @@ footer .footer-inner{max-width:var(--max);margin:0 auto;width:100%;display:flex;
         <div class="why-body">
           <h3 data-i18n="why.03h">Държавата издържа настоящето, не строи бъдещето</h3>
           <p data-i18n="why.03p1">
-            От всеки 1 евро в централния държавен бюджет за 2026 г., около <strong>85 стотинки</strong> отиват за текущи разходи — заплати, пенсии, осигуровки, лихви, текуща издръжка. За капиталови разходи — пътища, болници, лаборатории, училища, цифрова инфраструктура — остават около <strong>14 стотинки</strong>.
-          </p>
-          <p style="margin-top:14px" data-i18n="why.03p2">
-            По стандартния европейски показател (брутообразуване на основен капитал на сектор <em>„Държавно управление”</em>, ESA-2010) публичните инвестиции в България са <strong>3,16%</strong> от БВП — малко под средното за ЕС-27 (≈<strong>3,3%</strong>) и под Полша и Румъния (по ≈4,8%). Като дял от общите държавни разходи (<strong>8,1%</strong>) България е над средното за ЕС (≈<strong>6,7%</strong>) — но защото общите държавни разходи са сред най-ниските в ЕС (<strong>39,2%</strong> от БВП).
+            От всеки 1 евро в централния държавен бюджет за 2026 г., около <strong>85 стотинки</strong> отиват за текущи разходи — заплати, пенсии, осигуровки, лихви. За капиталови разходи — пътища, болници, лаборатории, училища — остават около <strong>14 стотинки</strong>. По европейски стандарт публичните инвестиции в България са <strong>3,16% от БВП</strong>, малко под средното за ЕС-27 (≈<strong>3,3%</strong>) и значително под Полша и Румъния (по ≈4,8%).
           </p>
           <p style="margin-top:14px" data-i18n="why.03p3">
-            Катастрофата не е в нивото, а в посоката. Проектът на Бюджет 2026 намалява дела на национално финансираните капиталови разходи в централния държавен бюджет, докато премества инвестиционна функция извънбюджетно — чрез капиталови инжекции в БЕХ (≈<strong>767 млн. €</strong>) и ББР (≈<strong>2 045 млн. €</strong>), финансирани с нов държавен дълг (виж точка 04). Това е фискална архитектура, която маскира влошаваща се траектория.
+            Катастрофата не е в нивото, а в посоката. Проектът на Бюджет 2026 намалява дела на национално финансираните капиталови разходи в централния държавен бюджет, докато премества инвестиционна функция извънбюджетно — чрез капиталови инжекции в БЕХ (≈<strong>767 млн. €</strong>) и ББР (≈<strong>2 045 млн. €</strong>), финансирани с нов държавен дълг (виж точка 04). Това е фискална архитектура, която маскира влошаваща се траектория.
           </p>
         </div>
       </div>
@@ -627,16 +704,19 @@ footer .footer-inner{max-width:var(--max);margin:0 auto;width:100%;display:flex;
         <div class="why-body">
           <h3 data-i18n="why.04h">Лихвите изяждат бъдещето</h3>
           <p data-i18n="why.04p1">
-            Държавният дълг като дял от БВП се удвоява за четири години — от <strong>22,5%</strong> в края на 2022 г. до <strong>29,9%</strong> в края на 2025 г. (Eurostat, EDP-нотификация, 22 април 2026 г.) и прогнозни <strong>30,6%</strong> за 2026 г. (Европейска комисия, есенна прогноза, ноември 2025 г.). Скокът от <strong>+6,1 пр.п.</strong> през 2025 г. е вторият най-голям в целия ЕС след Финландия.
+            Държавният дълг като дял от БВП се удвоява за четири години — от <strong>22,5%</strong> в края на 2022 г. до <strong>29,9%</strong> в края на 2025 г. и прогнозни <strong>30,6%</strong> за 2026 г. Скокът от <strong>+6,1 пр.п.</strong> през 2025 г. е вторият най-голям в целия ЕС след Финландия.
           </p>
           <p style="margin-top:14px" data-i18n="why.04p2">
-            По европейски стандарти 30,6% все още е сред по-ниските стойности в ЕС-27. За сравнение — Румъния е на около <strong>61,1%</strong> за 2026 г., Полша на <strong>64,9%</strong>, Унгария на <strong>73,9%</strong>, средното за еврозоната достига ≈<strong>90%</strong>, а средното за ЕС-27 — ≈<strong>84,5%</strong> (EC Autumn 2025 Forecast). България остава фискално относително дисциплинирана държава.
+            По европейски стандарти 30,6% все още е сред по-ниските стойности в ЕС-27. За сравнение — Румъния е на около <strong>61,1%</strong> за 2026 г., Полша на <strong>64,9%</strong>, Унгария на <strong>73,9%</strong>, средното за еврозоната достига ≈<strong>90%</strong>, а средното за ЕС-27 — ≈<strong>84,5%</strong>. България остава фискално относително дисциплинирана държава.
           </p>
           <p style="margin-top:14px" data-i18n="why.04p3">
             Проблемът не е в нивото. Проблемът е в траекторията и в цената. Само лихвите по натрупания дълг достигат <strong>1,07 млрд. €</strong> през 2026 — три пъти повече, отколкото през 2022 г. Това е сума, по-голяма от целия годишен бюджет на МОН (<strong>826 млн. €</strong>), и сума, която не финансира нито едно болнично легло, нито едно училище, нито една пенсия. Тя обслужва решения, взети в предходни години.
           </p>
           <p style="margin-top:14px" data-i18n="why.04p4">
-            Европейската комисия в есенната си прогноза от ноември 2025 г. обяснява скока на дълга през 2025 г. с <em>„операции по рефинансиране на дълга и планирани капиталови инжекции в Български енергиен холдинг и Българска банка за развитие”</em> — конкретно <strong>4 млрд. лв.</strong> (≈<strong>2 045 млн. €</strong>) в ББР и <strong>1,5 млрд. лв.</strong> (≈<strong>767 млн. €</strong>) в БЕХ, финансирани с нов държавен дълг. Институтът на дипломираните експерт-счетоводители (ИДЕС) предупреждава, че при евентуална преквалификация по ESA-2010 на тези инжекции като капиталови трансфери дефицитът на начислена основа може да надхвърли значително 3% от БВП.
+            Европейската комисия обяснява скока на дълга през 2025 г. с <em>„операции по рефинансиране на дълга и планирани капиталови инжекции в Български енергиен холдинг и Българска банка за развитие”</em> — конкретно <strong>4 млрд. лв.</strong> (≈<strong>2 045 млн. €</strong>) в ББР и <strong>1,5 млрд. лв.</strong> (≈<strong>767 млн. €</strong>) в БЕХ. ИДЕС предупреждава: при евентуална статистическа преквалификация на тези инжекции дефицитът може да надхвърли значително 3% от БВП.
+          </p>
+          <p style="margin-top:14px" data-i18n="why.04p5">
+            Това не е държава в криза. Но не е и държава в посока, която издържа на тестове за устойчивост.
           </p>
         </div>
       </div>
@@ -644,10 +724,13 @@ footer .footer-inner{max-width:var(--max);margin:0 auto;width:100%;display:flex;
 
     <div class="why-closing">
       <p data-i18n="why.cl1">
-        100 000 души не излязоха да поискат повече пари. Излязоха да поискат <strong>различни решения с парите, които вече плащат</strong>.
+        100 000 души не излязоха да поискат повече пари. Излязоха да поискат <strong>различни решения с парите, които вече плащат</strong>.
       </p>
       <p style="font-style:normal;font-size:16px;color:var(--text-muted);line-height:1.7;margin-top:24px" data-i18n="why.cl2">
-        Този анализ е за <strong>проектозакона за Бюджет 2026</strong>, внесен на 3 ноември 2025 г. от предишното правителство и оттеглен под граждански натиск след протестите. Новият проектозакон предстои да бъде внесен от следващото правителство — анализът на него ще следва същата рамка.
+        Шест месеца по-късно отговорът още го няма. Следващите приоритети зависят от новото правителство — но това, което изкара хората на улиците на 1 декември, не изчезна с оттеглянето на проектозакона.
+      </p>
+      <p style="font-style:normal;font-size:16px;color:var(--text);line-height:1.7;margin-top:14px;font-weight:500" data-i18n="why.cl3">
+        Очаквайте новия бюджет. И критика към него.
       </p>
     </div>
   </div>
@@ -659,28 +742,31 @@ footer .footer-inner{max-width:var(--max);margin:0 auto;width:100%;display:flex;
     <div class="eyebrow" data-i18n="src.eyebrow">Източници и методология</div>
     <h2 data-i18n="src.h2">Какво стои зад тези числа</h2>
 
-    <div class="sources" style="margin-top:36px">
-      <div class="src-card">
-        <h3 data-i18n="src.primaryH">Първични източници</h3>
+    <div class="src-card src-prominent">
+      <h3 data-i18n="src.primaryH">Първични източници</h3>
+      <ul>
+        <li data-i18n="src.p1">Министерски съвет — <strong>Проектозакон за държавния бюджет 2026</strong></li>
+        <li><a href="https://www.fiscal-council.bg/bg/news/reziume-na-stanovishteto-na-fiskalnia-syvet-po-proekta-na-zakon-za-dyrjavnia-biudget-na-rb-za-2026" target="_blank" rel="noopener" data-i18n="src.p8">Фискален съвет — Становище по проект на ЗДБРБ за 2026 г., 12 декември 2025 г.</a> <a href="https://www.fiscal-council.bg/bg/news/reziume-na-stanovishteto-na-fiskalnia-syvet-po-proekta-na-zakon-za-dyrjavnia-biudget-na-rb-za-2026" target="_blank" rel="noopener" aria-label="Отвори" data-i18n="src.openAria" data-i18n-attr="aria-label">↗</a></li>
+        <li><a href="https://ec.europa.eu/eurostat/en/web/products-euro-indicators/w/2-22042026-ap" target="_blank" rel="noopener" data-i18n="src.p5">Eurostat — General government gross debt, EDP first notification, 22 април 2026 г.</a> <a href="https://ec.europa.eu/eurostat/en/web/products-euro-indicators/w/2-22042026-ap" target="_blank" rel="noopener" aria-label="Отвори" data-i18n="src.openAria" data-i18n-attr="aria-label">↗</a></li>
+        <li><a href="https://economy-finance.ec.europa.eu/document/download/34538512-fff6-451a-8bbc-4c8d60e4d132_en" target="_blank" rel="noopener" data-i18n="src.p6">Европейска комисия — Autumn 2025 Economic Forecast (Institutional Paper 327), 17 ноември 2025 г.</a> <a href="https://economy-finance.ec.europa.eu/document/download/34538512-fff6-451a-8bbc-4c8d60e4d132_en" target="_blank" rel="noopener" aria-label="Отвори" data-i18n="src.openAria" data-i18n-attr="aria-label">↗</a></li>
+      </ul>
+    </div>
+
+    <div class="appendix-row">
+    <details class="sources-more">
+      <summary aria-controls="srcExtra">
+        <span data-i18n="src.moreToggle">Виж всички източници (8)</span>
+        <span class="bd-arrow" aria-hidden="true">▾</span>
+      </summary>
+      <div class="src-card src-extra" id="srcExtra">
+        <h4 data-i18n="src.morePrimaryH">Допълнителни първични източници</h4>
         <ul>
-          <li data-i18n="src.p1">Министерски съвет — <strong>Проектозакон за държавния бюджет 2026</strong></li>
-          <li data-i18n="src.p2">Фискален съвет на Република България — становище 2026</li>
           <li data-i18n="src.p3">Национален статистически институт (НСИ) — демографски и икономически данни</li>
-          <li data-i18n="src.p4">Европейска комисия — есенна икономическа прогноза</li>
-          <li><a href="https://ec.europa.eu/eurostat/en/web/products-euro-indicators/w/2-22042026-ap" target="_blank" rel="noopener" data-i18n="src.p5">Eurostat — General government gross debt, EDP first notification, 22 април 2026 г.</a> <a href="https://ec.europa.eu/eurostat/en/web/products-euro-indicators/w/2-22042026-ap" target="_blank" rel="noopener" aria-label="Отвори" data-i18n="src.openAria" data-i18n-attr="aria-label">↗</a></li>
-          <li><a href="https://economy-finance.ec.europa.eu/document/download/34538512-fff6-451a-8bbc-4c8d60e4d132_en" target="_blank" rel="noopener" data-i18n="src.p6">Европейска комисия — Autumn 2025 Economic Forecast (Institutional Paper 327), 17 ноември 2025 г.</a> <a href="https://economy-finance.ec.europa.eu/document/download/34538512-fff6-451a-8bbc-4c8d60e4d132_en" target="_blank" rel="noopener" aria-label="Отвори" data-i18n="src.openAria" data-i18n-attr="aria-label">↗</a></li>
           <li><a href="https://www.minfin.bg/upload/62803/4-UMTBF-2026-2028-motivi+-+05.12.25+-+cl.+32.pdf" target="_blank" rel="noopener" data-i18n="src.p7">Министерство на финансите — Актуализирана средносрочна бюджетна прогноза 2026–2028</a> <a href="https://www.minfin.bg/upload/62803/4-UMTBF-2026-2028-motivi+-+05.12.25+-+cl.+32.pdf" target="_blank" rel="noopener" aria-label="Отвори" data-i18n="src.openAria" data-i18n-attr="aria-label">↗</a></li>
-          <li><a href="https://www.fiscal-council.bg/bg/news/reziume-na-stanovishteto-na-fiskalnia-syvet-po-proekta-na-zakon-za-dyrjavnia-biudget-na-rb-za-2026" target="_blank" rel="noopener" data-i18n="src.p8">Фискален съвет — Становище по проект на ЗДБРБ за 2026 г., 12 декември 2025 г.</a> <a href="https://www.fiscal-council.bg/bg/news/reziume-na-stanovishteto-na-fiskalnia-syvet-po-proekta-na-zakon-za-dyrjavnia-biudget-na-rb-za-2026" target="_blank" rel="noopener" aria-label="Отвори" data-i18n="src.openAria" data-i18n-attr="aria-label">↗</a></li>
           <li><a href="https://ec.europa.eu/eurostat/databrowser/product/view/teina210" target="_blank" rel="noopener" data-i18n="src.p9">Eurostat — General government gross fixed capital formation (teina210), 2024 г.</a> <a href="https://ec.europa.eu/eurostat/databrowser/product/view/teina210" target="_blank" rel="noopener" aria-label="Отвори" data-i18n="src.openAria" data-i18n-attr="aria-label">↗</a></li>
         </ul>
-      </div>
-
-      <div class="src-card">
-        <h3 data-i18n="src.analysisH">Анализ и коментар</h3>
+        <h4 data-i18n="src.analysisH" style="margin-top:20px">Анализ и коментар</h4>
         <ul>
-          <li data-i18n="src.a1">Институт за пазарна икономика (ИПИ) — Петър Ганев, 2026</li>
-          <li data-i18n="src.a2">Български данни за висшето образование — МОН</li>
-          <li data-i18n="src.a3">OECD — Education at a Glance, индикатори за финансиране на студент</li>
           <li><a href="https://ime.bg/articles/byudzhet-2026-kato-vlakche-na-uzhasite/" target="_blank" rel="noopener" data-i18n="src.a4">ИПИ — Петър Ганев, „Бюджет 2026 като влакче на ужасите”, Бюлетин 1269, 31 октомври 2025 г.</a> <a href="https://ime.bg/articles/byudzhet-2026-kato-vlakche-na-uzhasite/" target="_blank" rel="noopener" aria-label="Отвори" data-i18n="src.openAria" data-i18n-attr="aria-label">↗</a></li>
           <li><a href="https://ime.bg/analyses/ipi-alternativen-dyrzhaven-byudzhet-2026-g/" target="_blank" rel="noopener" data-i18n="src.a5">ИПИ — Алтернативен държавен бюджет (2026 г.), 5 декември 2025 г.</a> <a href="https://ime.bg/analyses/ipi-alternativen-dyrzhaven-byudzhet-2026-g/" target="_blank" rel="noopener" aria-label="Отвори" data-i18n="src.openAria" data-i18n-attr="aria-label">↗</a></li>
           <li><a href="https://www.capital.bg/politika_i_ikonomika/ikonomika/2025/11/20/4854797_spornite_momenti_v_bjudjet_2026/" target="_blank" rel="noopener" data-i18n="src.a6">Капитал — „Спорните моменти в бюджет 2026”, 20 ноември 2025 г.</a> <a href="https://www.capital.bg/politika_i_ikonomika/ikonomika/2025/11/20/4854797_spornite_momenti_v_bjudjet_2026/" target="_blank" rel="noopener" aria-label="Отвори" data-i18n="src.openAria" data-i18n-attr="aria-label">↗</a></li>
@@ -688,59 +774,55 @@ footer .footer-inner{max-width:var(--max);margin:0 auto;width:100%;display:flex;
           <li><a href="https://www.capital.bg/politika_i_ikonomika/ikonomika/2025/08/27/4823228_pravitelstvoto_izsipa_55_mlrd_lv_v_bbr_i_beh_za_da/" target="_blank" rel="noopener" data-i18n="src.a8">Капитал — „Правителството изсипа 5,5 млрд. лв. в ББР и БЕХ”, 27 август 2025 г.</a> <a href="https://www.capital.bg/politika_i_ikonomika/ikonomika/2025/08/27/4823228_pravitelstvoto_izsipa_55_mlrd_lv_v_bbr_i_beh_za_da/" target="_blank" rel="noopener" aria-label="Отвори" data-i18n="src.openAria" data-i18n-attr="aria-label">↗</a></li>
         </ul>
       </div>
+    </details>
+
+    <div class="data-license">
+      <a class="dl-download" href="budget-2026-source.xlsx" download>
+        <span class="dl-icon" aria-hidden="true">⬇</span>
+        <span class="dl-info">
+          <strong data-i18n="src.dlH">Изтегли пълните данни</strong>
+          <span data-i18n="src.dlP">budget-2026-source.xlsx · 327 KB · 7 листа</span>
+        </span>
+        <span class="dl-cta" data-i18n="src.dlCta">.xlsx</span>
+      </a>
+      <div class="dl-license">
+        <span class="dl-license-tag" data-i18n="src.licH">Лиценз</span>
+        <span data-i18n="src.licP">Публикуван под <strong>Creative Commons Attribution 4.0 (CC BY 4.0)</strong>. Свободни сте да цитирате с препратка към източника.</span>
+      </div>
+    </div>
     </div>
 
-    <a class="download-block" href="budget-2026-source.xlsx" download>
-      <div class="download-icon">⬇</div>
-      <div class="download-text">
-        <h3 data-i18n="src.dlH">Изтегли пълните данни</h3>
-        <p data-i18n="src.dlP">budget-2026-source.xlsx · 327 KB · 7 листа · разходи по държавен орган, политика, текущи и капиталови</p>
-      </div>
-      <span class="download-cta" data-i18n="src.dlCta">Изтегли .xlsx</span>
-    </a>
-
-    <h2 style="margin-top:64px;font-size:clamp(22px,2.4vw,30px)" data-i18n="src.contactH">Автор и контакт</h2>
-    <p style="margin-top:14px" data-i18n="src.contactP">
-      Този сайт е независим граждански анализ. Целта е числата да са провереми, а заключенията — открити за дебат.
-      Ако намерите грешка или искате да допринесете, пишете директно.
-    </p>
+    <h2 style="margin-top:48px;font-size:clamp(20px,2.2vw,26px)" data-i18n="src.contactH">Автор и контакт</h2>
 
     <div class="contact-card">
       <div class="contact-avatar" aria-hidden="true">АИ</div>
       <div class="contact-info">
         <h3 data-i18n="src.cName">Алексей Иванов</h3>
-        <div class="contact-byline" data-i18n="src.cByline">Ученик в IB Diploma програмата на Англо-американското училище в София (AAS), с двойно българско-американско гражданство. Фокус: икономическа политика и публични финанси.</div>
+        <div class="contact-byline" data-i18n="src.cByline">Ученик в IB Diploma програмата на Англо-американското училище в София (AAS). Фокус: икономическа политика и публични финанси.</div>
         <div class="contact-links">
           <a href="mailto:budget2026bulgaria@gmail.com">✉ budget2026bulgaria@gmail.com</a>
+          <a href="https://www.linkedin.com/in/alexey-ivanov-b93726407" target="_blank" rel="noopener">LinkedIn ↗</a>
         </div>
       </div>
     </div>
 
-    <div class="license-box">
-      <div class="eyebrow" data-i18n="src.licH">Лиценз</div>
-      <p data-i18n="src.licP">Целият анализ, данни и визуализации са публикувани под лиценз <strong>Creative Commons Attribution 4.0 (CC BY 4.0)</strong>. Свободни сте да цитирате, препечатате, вградите или преобразувате съдържанието с препратка към източника.</p>
-    </div>
-
-    <div class="meta-stamp">
-      <span data-i18n="src.msData">Данни: <a href="budget-2026-source.xlsx" download>budget-2026-source.xlsx</a> (327 KB · 7 листа)</span>
-      <span data-i18n="src.msMethod">Методология: виж раздел „Източници и методология”</span>
-      <span data-i18n="src.msUpdate">Последна актуализация: 28 април 2026 г.</span>
-      <span data-i18n="src.msVer">Версия 1.0</span>
-      <span data-i18n="src.msEur">1 EUR = 1,95583 лв.</span>
-    </div>
   </div>
 </section>
 
 <footer>
   <div class="footer-inner">
-    <span data-i18n="ft.1">Бюджет 2026 · Независим анализ</span>
-    <span data-i18n="ft.2">Всички суми в хил. €  ·  1 EUR = 1,95583 лв.</span>
-    <span data-i18n="ft.3">Проектозакон — не е приет от НС</span>
   </div>
 </footer>
 
 <!-- ════════ CHATBOT ════════ -->
-<button class="cb-fab" id="cbFab" aria-label="Чат с асистент" title="Питай за бюджета">💬</button>
+<button class="cb-fab" id="cbFab" aria-label="Чат с асистент" title="Питай за бюджета">
+  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-5l-4 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="currentColor"/>
+    <circle cx="9" cy="10.2" r="1.15" fill="var(--accent)"/>
+    <circle cx="12" cy="10.2" r="1.15" fill="var(--accent)"/>
+    <circle cx="15" cy="10.2" r="1.15" fill="var(--accent)"/>
+  </svg>
+</button>
 <div class="cb-panel" id="cbPanel" role="dialog" aria-modal="false" aria-labelledby="cbTitle">
   <div class="cb-header">
     <div>
@@ -764,37 +846,37 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 // ════════════════ DATA ════════════════
 const TOTAL = 34752993;
 const segments = [
-  {label:'Пенсии и ДОО',          label_en:'Pensions & SSI',           value:6832090, color:'#e0a52e',
+  {label:'Пенсии и ДОО',          label_en:'Pensions & SSI',           value:6832090, color:'#e0a52e', flag:false,
    context:'Най-голямото перо в бюджета — трансфер към Държавното обществено осигуряване, което изплаща пенсиите, болничните и обезщетенията. Системата е под все по-силен демографски натиск: работещите намаляват, пенсионерите растат.',
    context_en:"The largest item in the budget — a transfer to the State Social Security, which pays pensions, sick leave and benefits. The system is under increasing demographic pressure: workers are shrinking, pensioners are growing."},
-  {label:'Местно самоуправление', label_en:'Local government',         value:5077825, color:'#a07828',
+  {label:'Местно самоуправление', label_en:'Local government',         value:5077825, color:'#a07828', flag:false,
    context:'Трансфери към 265-те общини в България — за заплати на учители в средното училище, социални услуги и местна администрация. Делът се определя по формула, включваща население и брой ученици.',
    context_en:"Transfers to Bulgaria's 265 municipalities — for secondary-school teachers' salaries, social services and local administration. The share is set by a formula based on population and student numbers."},
-  {label:'Сигурност и отбрана',   label_en:'Security & defense',       value:5010903, color:'#e05555',
-   context:'МВР, Министерство на отбраната, ДАНС и НСО, взети заедно. Само бюджетът на МВР (2,29 млрд. €) е почти 3 пъти по-голям от целия бюджет на МОН.',
-   context_en:"Interior, Defense, the State Agency for National Security (SANS) and the NSO combined. The Interior Ministry's budget alone (€2.29 bn) is nearly 3× the entire Education Ministry budget."},
-  {label:'Здравеопазване',        label_en:'Healthcare',               value:2892317, color:'#7d9ea8',
+  {label:'Сигурност и отбрана',   label_en:'Security & defense',       value:5010903, color:'#e05555', flag:true,
+   context:'МВР, Министерство на отбраната, ДАНС и НСО, взети заедно. Само бюджетът на МВР (2,29 млрд. €) е почти 3 пъти по-голям от целия бюджет на МОН — едно от ключовите числа, около които се образува протестът.',
+   context_en:"Interior, Defense, the State Agency for National Security (SANS) and the NSO combined. The Interior Ministry's budget alone (€2.29 bn) is nearly 3× the entire Education Ministry budget — one of the key numbers around which the protest formed."},
+  {label:'Здравеопазване',        label_en:'Healthcare',               value:2892317, color:'#7d9ea8', flag:false,
    context:'Министерство на здравеопазването + трансфер от 2,12 млрд. € към НЗОК. Като дял от БВП, България продължава да харчи под средното за ЕС за здравеопазване.',
    context_en:"Ministry of Health plus a €2.12 bn transfer to the National Health Insurance Fund (NHIF). As a share of GDP, Bulgaria continues to spend below the EU average on healthcare."},
-  {label:'ЕС — вноска и фондове', label_en:'EU contribution & funds',  value:2352562, color:'#5a7a6b',
+  {label:'ЕС — вноска и фондове', label_en:'EU contribution & funds',  value:2352562, color:'#5a7a6b', flag:false,
    context:'Вноската в общия бюджет на ЕС (1,21 млрд. €) плюс национално съфинансиране на проекти по европейските фондове. България остава нетен получател.',
    context_en:"Contribution to the EU general budget (€1.21 bn) plus national co-financing of EU-funded projects. Bulgaria remains a net beneficiary."},
-  {label:'Социална политика',     label_en:'Social policy',            value:2303639, color:'#8a8060',
+  {label:'Социална политика',     label_en:'Social policy',            value:2303639, color:'#8a8060', flag:false,
    context:'Министерство на труда и социалната политика. Включва помощи за хора с увреждания (1,47 млрд. €), социално подпомагане и активна политика на пазара на труда.',
    context_en:"Ministry of Labor and Social Policy. Includes disability benefits (€1.47 bn), social assistance and active labor-market policy."},
-  {label:'Инфраструктура',        label_en:'Infrastructure',           value:1866012, color:'#607080',
+  {label:'Инфраструктура',        label_en:'Infrastructure',           value:1866012, color:'#607080', flag:false,
    context:'Министерство на регионалното развитие и Министерство на транспорта — пътища, железопътна мрежа, регионално развитие. Качеството на обществените поръчки и усвояването остават проблемни точки.',
    context_en:"Ministry of Regional Development and Ministry of Transport — roads, rail network, regional development. The quality of public procurement and absorption rates remain weak points."},
-  {label:'Правосъдие',            label_en:'Justice',                  value:1191466, color:'#6b5a8a',
+  {label:'Правосъдие',            label_en:'Justice',                  value:1191466, color:'#6b5a8a', flag:false,
    context:'Съдебната власт (~801 млн. €) и Министерство на правосъдието. България остава в долната половина на ЕС по индекси за независимост и ефективност на съдебната система.',
    context_en:"The judiciary (~€801 m) and the Ministry of Justice. Bulgaria remains in the lower half of the EU on indices of judicial independence and effectiveness."},
-  {label:'Лихви по дълга',        label_en:'Interest on debt',         value:1069520, color:'#992222',
+  {label:'Лихви по дълга',        label_en:'Interest on debt',         value:1069520, color:'#992222', flag:true,
    context:'Плащания само за лихви по натрупания държавен дълг — близо 3 пъти повече от 2022 г. Тези пари не финансират нито една услуга; те обслужват старите решения.',
    context_en:"Interest payments alone on accumulated state debt — nearly 3× more than in 2022. This money funds no service; it services old decisions."},
-  {label:'Други (под 3%)',        label_en:'Other (under 3%)',         value:2062644, color:'#6b6f76',
+  {label:'Други (под 3%)',        label_en:'Other (under 3%)',         value:2062644, color:'#6b6f76', flag:false,
    context:'Агрегирана група от пера под 3% от целия бюджет: Образование (2,4%), Земеделие и природа (1,8%), Финанси и управление (1,8%). Виж Източниците за пълна разбивка по перо.',
    context_en:"Aggregated group of items below 3% of the total budget: Education (2.4%), Agriculture & environment (1.8%), Finance & administration (1.8%). See Sources for the full per-item breakdown."},
-  {label:'Останали',              label_en:'Other (mixed)',            value:4093015, color:'#3a3a3e',
+  {label:'Останали',              label_en:'Other (mixed)',            value:4093015, color:'#3a3a3e', flag:false,
    context:'Дипломация (МВнР), култура, спорт, държавни медии (БНТ, БНР, БТА), Народно събрание и над 20 регулаторни комисии. Всяко перо поотделно е малко, но сумарно — над 11% от бюджета.',
    context_en:"Diplomacy (Foreign Ministry), culture, sport, state media (BNT, BNR, BTA), the National Assembly and over 20 regulatory commissions. Each item is small individually, but combined — over 11% of the budget."},
 ];
@@ -805,7 +887,7 @@ const debtData = [
   {y:2013, p:18.3, s:'actual',    e:'Бюджетна ревизия, по-ниски приходи, граждански протести.',              e_en:'Budget revision, lower revenues, civic protests.'},
   {y:2014, p:27.6, s:'actual',    e:'Срив на КТБ. Дългът скача с 9 пункта за 1 година.',                    e_en:'Collapse of Corpbank (KTB). Debt jumps 9 points in one year.'},
   {y:2015, p:26.2, s:'actual',    e:'Голяма еврооблигационна емисия за финансиране на дефицита.',           e_en:'Large eurobond issuance to finance the deficit.'},
-  {y:2016, p:29.6, s:'actual',    e:'Пик за периода — рефинансиране на стар дълг на по-висока цена.',       e_en:'Period peak — refinancing of old debt at a higher cost.'},
+  {y:2016, p:29.6, s:'actual',    e:'Пик от поетите държавни задължения след фалита на КТБ (2014).',                                            e_en:'Peak from state liabilities taken on after the KTB collapse (2014).'},
   {y:2017, p:25.6, s:'actual',    e:'Консолидация. Дългът пада.',                                            e_en:'Consolidation. Debt falls.'},
   {y:2018, p:22.6, s:'actual',    e:'Дългът продължава да пада.',                                            e_en:'Debt continues to fall.'},
   {y:2019, p:20.4, s:'actual',    e:'Бюджетен излишък. Историческо дъно за периода.',                       e_en:'Budget surplus. Historical low for the period.'},
@@ -821,11 +903,11 @@ const debtData = [
 // ════════════════ I18N CORE ════════════════
 let LANG = (function(){ try { return localStorage.getItem('lang') || 'bg'; } catch(_){ return 'bg'; } })();
 const S = {
-  bg: { centerTitle:'Къде отиват парите', centerSub:'34,75 млрд. € · Бюджет 2026', centerHint:'Натисни перо за подробности',
-        thouEur:'хил. €',
+  bg: { centerNum:'34,75 млрд. €', centerLbl:'Бюджет 2026', centerHint:'Натисни за подробности',
+        thouEur:'хил. €', flagFull:'', flagShort:'',
         yearSfx:' г.', forecast:'Прогноза (ЕК)', actual:'Действителна стойност' },
-  en: { centerTitle:'Where the money goes', centerSub:'€34.75 bn · Budget 2026', centerHint:'Tap a slice for details',
-        thouEur:'thousand €',
+  en: { centerNum:'€34.75 bn', centerLbl:'Budget 2026', centerHint:'Tap for details',
+        thouEur:'thousand €', flagFull:'', flagShort:'',
         yearSfx:'', forecast:'Forecast (EC)', actual:'Actual value' },
 };
 const _s = k => S[LANG][k];
@@ -836,6 +918,7 @@ const T = { en: {
   'meta.description': 'Nearly six months after the protests of 1 December 2025 — what was in the withdrawn 2026 state budget and why it triggered the largest civic protests in decades.',
   'nav.brand': 'Budget 2026 · Retrospective',
   'nav.overview': 'Overview',
+  'nav.flags': 'Red Flags',
   'nav.debt': 'The Debt',
   'nav.protest': 'The Protest',
   'nav.why': 'Conclusions',
@@ -845,7 +928,7 @@ const T = { en: {
   'nav.menuLabel': 'Menu',
   'nav.mainNav': 'Main navigation',
   'hero.eyebrow': 'Retrospective · 27 April 2026',
-  'hero.h1': 'Nearly 6 months later —<br>why was Budget 2026 withdrawn?',
+  'hero.h1': 'Nearly 6 months later — why was Budget 2026 withdrawn?',
   'hero.lede': 'On <strong>3 November 2025</strong> the Ministry of Finance published the draft 2026 state budget — the first composed entirely in euros. A month later, on <strong>1 December</strong>, around <strong>100,000 people</strong> took to the streets across Bulgaria. Under pressure, the budget was withdrawn for revision. Six months later, the numbers in that budget still explain what happened.',
   'hero.totalLbl': 'Total volume',
   'hero.totalVal': '€34,752,993 thousand',
@@ -853,20 +936,38 @@ const T = { en: {
   'hero.defVal': '−€4.38 bn',
   'hero.debtLbl': 'Debt 2026',
   'hero.debtVal': '30.6% of GDP<small style="color:var(--text-dim);font-size:.8em;margin-left:6px">EC forecast</small>',
-  'hero.cta': 'See the debt chart ↓',
+  'hero.cta': 'See details ↓',
   'hero.donutAria': 'Budget 2026 breakdown',
   'hero.segDetailAria': 'Details for the selected item',
   'hero.closeAria': 'Close',
   'hero.ofBudget': 'of budget',
   'hero.thouEur': 'thousand €',
-  'bd.summary': 'Full breakdown by item',
-  'bd.p': 'Select an item for more context.',
+  'bd.eyebrow': 'Breakdown by item',
+  'bd.h3': 'Where the money goes',
+  'bd.p': 'Tap a category for details.',
+  'flags.eyebrow': 'The Red Flags',
+  'flags.h2': 'Four numbers around which<br>the protest formed.',
+  'flags.intro': 'This is not about the overall size of the budget — it is comparable to that of neighboring European countries. Civic pressure focuses on four specific allocation decisions — each one <strong>visible</strong> against investment in education and science.',
+  'flag1.tag': 'Police · education',
+  'flag1.num': '2.77×',
+  'flag1.h': "The <em>Interior Ministry's</em> budget is nearly <em>3 times</em> larger than the entire education and science (Ministry of Education) budget.",
+  'flag1.body': 'MVR = €2,292,121 thousand · Ministry of Education = €826,184 thousand · source: draft law, expenditure by state body <a href="#ch-sources">↗</a>',
+  'flag2.tag': 'NSO · universities',
+  'flag2.h': "The politicians' guard service (<em>NSO</em>) costs more than three smaller universities combined.",
+  'flag2.body': 'NSO = €53,506 thousand · Shumen + Pleven Medical + Agrarian Universities = €36,395 thousand <a href="#ch-sources">↗</a>',
+  'flag3.tag': 'Higher education and science',
+  'flag3.h': "That's all that goes to the <em>entire Ministry of Education budget</em> — schools, universities, the Bulgarian Academy of Sciences and research combined.",
+  'flag3.body': 'Ministry of Education = €826,184 thousand of €34,752,993 thousand total · universities + BAS ≈ €766,416 thousand <a href="#ch-sources">↗</a>',
+  'flag4.tag': 'Interest on debt',
+  'flag4.num': '€1.07 bn',
+  'flag4.h': 'Just the <em>interest</em> on accumulated debt — money that funds no service.',
+  'flag4.body': 'Interest 2026 = €1,069,520 thousand · 3.08% of the entire budget <a href="#ch-sources">↗</a>',
   'debt.eyebrow': 'Debt 2011–2026',
   'debt.h2': 'Debt doubled in four years',
   'debt.intro': "The chart shows public debt as a <strong>share of gross domestic product (GDP)</strong> — the standard international indicator of a country's fiscal health. A debt of 30% of GDP means the state owes a sum equal to 30% of what the economy produces in one year. The higher the share, the larger the portion of future revenues that goes to servicing old loans rather than to services.",
   'debt.svgAria': 'Public debt as a percentage of GDP, 2011–2026',
   'debt.exp1H': 'Not the level — the direction',
-  'debt.exp1P': 'Debt itself is not the problem — almost every country has it, and in absolute terms Bulgaria remains among the <strong>lowest in the EU</strong>, well below the Maastricht threshold of 60% and below the EU average (~88%). The problem is the <strong>rate of increase</strong>. From a stable corridor around 22–25% between 2017 and 2024, debt jumps by <strong>+6 points in 2025</strong> due to refinancing and capital injections into Bulgarian Energy Holding (BEH) and the Bulgarian Development Bank (BDB) — two state companies that accumulated liabilities the budget had to cover.',
+  'debt.exp1P': 'Debt itself is not the problem — almost every country has it, and in absolute terms Bulgaria remains among the <strong>lowest in the EU</strong>, well below the Maastricht threshold of 60% and below the EU-27 average of about 84% and the eurozone average of about 90%. The problem is the speed. From a stable corridor around 22–25% between 2017 and 2024, debt jumps by <strong>+6 points in 2025</strong> due to refinancing and capital injections into Bulgarian Energy Holding (BEH) and the Bulgarian Development Bank (BDB) — two state companies that accumulated liabilities the budget had to cover.',
   'debt.exp2H': 'How Budget 2026 pushes the line up',
   'debt.exp2P': "A deficit of <strong>€4.38 bn</strong> means new bond issuances throughout the year — that's why the forecast (red dashed line) points upward. And it's not just new debt: interest on the old already costs <strong>€1.07 bn</strong> in 2026 — money that funds no service.",
   'prot.eyebrow': 'The reaction · 1 December 2025',
@@ -878,34 +979,37 @@ const T = { en: {
   'prot.summary': 'Summary',
   'prot.amNum': '≈ 100,000',
   'prot.amLbl': 'people across Bulgaria',
-  'prot.cell1Num': 'up to 80,000',
-  'prot.cell1Lbl': 'in Sofia',
   'prot.cell2Lbl': 'cities across the country',
-  'prot.cell3Lbl': 'capitals abroad',
-  'prot.cities': 'Sofia · Plovdiv · Varna · Burgas · Ruse · Pleven · Stara Zagora · Veliko Tarnovo · Dobrich · Blagoevgrad · Sliven · Shumen · Yambol',
+  'prot.cell3Lbl': 'and solidarity protests across Europe',
+  'prot.cities': 'Sofia · Plovdiv · Varna · Burgas · Ruse · Pleven · Stara Zagora · Veliko Tarnovo · Dobrich · Blagoevgrad · Sliven · Shumen · Yambol · Vidin',
   'why.eyebrow': 'Conclusions',
   'why.h2': 'What actually brought people to the streets',
-  'why.lead': "Budget 2026 (the Ministry of Finance's consolidated fiscal program) totals around <strong>45.8% of GDP</strong> — practically at the EU-27 average of <strong>49.5% of GDP</strong>. The central state budget itself is around <strong>14.2% of GDP</strong>. This is not about the overall size of the budget — it is comparable to those of neighboring European countries. People did not take to the streets over the total amount, but over the way this money is being allocated.",
+  'why.lead': "Budget 2026 totals around <strong>45.8% of GDP</strong> — practically at the EU-27 average of <strong>49.5%</strong>. Size was not the problem. People did not take to the streets over the total amount; they took to the streets over where this money goes. The four numbers below are not random. It's the same pattern.",
   'why.01h': 'Automatic growth vs. choice',
   'why.01p1': "For the Interior Ministry, for the security guard service, for interest payments — the state has already signed up. They grow on their own, without anyone voting for them. Education, science, healthcare have no such automatic mechanism. They get more only if someone decides. This year that decision was not made.",
-  'why.01p2': "At the same time, the <strong>tax-and-contribution burden on labor</strong> — the total share of taxes and social security on every lev earned — rises from <strong>41.3% to 43.2%</strong>. In practice: at a gross salary of 1,000 BGN, the state retains about <strong>19 BGN more</strong> per person per month. Meanwhile, public-sector wage spending grows by <strong>€886 m</strong> — a sum <em>larger than the entire annual budget of the Ministry of Education (€826 m)</em>. The growth of the administration in one year exceeds what the state allocates to all of its higher education and science combined. Around 2.3 million private-sector workers cover this gap.",
+  'why.01p2': "At the same time, the <strong>tax-and-contribution burden on labor</strong> — taxes plus social contributions on every lev earned — rises from <strong>41.3% to 43.2%</strong>. In practice: at a gross salary of 1,000 BGN, the state retains about <strong>19 BGN more</strong> per person per month. Meanwhile, public-sector wage spending grows by <strong>€886 m</strong> — a sum <em>larger than the entire annual budget of the Ministry of Education (€826 m)</em>. The growth of the administration in one year exceeds what the state allocates to all of its higher education and science combined. Around 2.2 million private-sector employees cover this gap.",
   'why.02h': 'The demographic clock',
-  'why.02p': 'The largest item in the budget — <strong>pensions and the State Social Security (SSI)</strong> — absorbs <strong>€6.83 bn</strong>, or 19.7% of the entire budget. This is the system that pays state pensions, sick leave and benefits — and it is under increasing pressure: workers are shrinking, pensioners are growing, the young are emigrating. This is not a problem created by one budget — but it is a problem every subsequent budget will have to solve through reform, not through yet another rise in social contributions.',
+  'why.02p': 'The largest item in the budget — <strong>pensions and the State Social Security (SSI)</strong> — absorbs <strong>€6.83 bn</strong>, or 19.7% of the entire budget. This is the system that pays state pensions, sick leave and benefits — and it is under increasing pressure: workers are shrinking, pensioners are growing, the young are emigrating. This is not a problem of one budget. But every subsequent budget will have to solve it through reform — not through yet another rise in social contributions.',
   'why.03h': "The state sustains the present, doesn't build the future",
-  'why.03p1': 'Of every €1 in the central state budget for 2026, about <strong>85 cents</strong> go to current expenditure — wages, pensions, social security, interest, operating costs. For capital expenditure — roads, hospitals, laboratories, schools, digital infrastructure — about <strong>14 cents</strong> remain.',
-  'why.03p2': "By the standard European indicator (gross fixed capital formation of the <em>'General Government'</em> sector, ESA-2010), public investment in Bulgaria is <strong>3.16%</strong> of GDP — slightly below the EU-27 average (≈<strong>3.3%</strong>) and below Poland and Romania (each ≈4.8%). As a share of total government expenditure (<strong>8.1%</strong>), Bulgaria is above the EU average (≈<strong>6.7%</strong>) — but only because total government expenditure is among the lowest in the EU (<strong>39.2%</strong> of GDP).",
+  'why.03p1': 'Of every €1 in the central state budget for 2026, about <strong>85 cents</strong> go to current expenditure — wages, pensions, social security, interest. For capital expenditure — roads, hospitals, laboratories, schools — about <strong>14 cents</strong> remain. By the European standard, public investment in Bulgaria is <strong>3.16% of GDP</strong>, slightly below the EU-27 average (≈<strong>3.3%</strong>) and significantly below Poland and Romania (each ≈4.8%).',
+  'why.03p2': '',
   'why.03p3': 'The catastrophe is not in the level, but in the direction. The Budget 2026 draft reduces the share of nationally financed capital expenditure in the central state budget while moving the investment function off-budget — through capital injections into BEH (≈<strong>€767 m</strong>) and BDB (≈<strong>€2,045 m</strong>), financed by new state debt (see point 04). This is a fiscal architecture that masks a deteriorating trajectory.',
   'why.04h': 'Interest is eating the future',
-  'why.04p1': 'Public debt as a share of GDP doubles in four years — from <strong>22.5%</strong> at the end of 2022 to <strong>29.9%</strong> at the end of 2025 (Eurostat, EDP notification, 22 April 2026), with a forecast of <strong>30.6%</strong> for 2026 (European Commission, autumn forecast, November 2025). The jump of <strong>+6.1 percentage points</strong> in 2025 is the second-largest in the entire EU after Finland.',
-  'why.04p2': 'By European standards, 30.6% is still among the lower values in the EU-27. For comparison — Romania is at around <strong>61.1%</strong> for 2026, Poland at <strong>64.9%</strong>, Hungary at <strong>73.9%</strong>, the eurozone average reaches ≈<strong>90%</strong>, and the EU-27 average is ≈<strong>84.5%</strong> (EC Autumn 2025 Forecast). Bulgaria remains a relatively fiscally disciplined country.',
+  'why.04p1': 'Public debt as a share of GDP doubles in four years — from <strong>22.5%</strong> at the end of 2022 to <strong>29.9%</strong> at the end of 2025, with a forecast of <strong>30.6%</strong> for 2026. The jump of <strong>+6.1 percentage points</strong> in 2025 is the second-largest in the entire EU after Finland.',
+  'why.04p2': 'By European standards, 30.6% is still among the lower values in the EU-27. For comparison — Romania is at around <strong>61.1%</strong> for 2026, Poland at <strong>64.9%</strong>, Hungary at <strong>73.9%</strong>, the eurozone average reaches ≈<strong>90%</strong>, and the EU-27 average is ≈<strong>84.5%</strong>. Bulgaria remains a relatively fiscally disciplined country.',
   'why.04p3': 'The problem is not the level. The problem is the trajectory and the cost. Interest on accumulated debt alone reaches <strong>€1.07 bn</strong> in 2026 — three times more than in 2022. That is a sum larger than the entire annual budget of the Ministry of Education (<strong>€826 m</strong>), and a sum that funds not a single hospital bed, not a single school, not a single pension. It services decisions made in previous years.',
-  'why.04p4': "The European Commission, in its November 2025 autumn forecast, attributes the 2025 debt jump to <em>\u201Cdebt refinancing operations and planned capital injections into Bulgarian Energy Holding and the Bulgarian Development Bank\u201D</em> — specifically <strong>BGN 4 bn</strong> (≈<strong>€2,045 m</strong>) into BDB and <strong>BGN 1.5 bn</strong> (≈<strong>€767 m</strong>) into BEH, financed by new state debt. The Institute of Certified Public Accountants (IDES) warns that, if these injections are reclassified under ESA-2010 as capital transfers, the accrual-basis deficit may significantly exceed 3% of GDP.",
+  'why.04p4': "The European Commission attributes the 2025 debt jump to <em>\u201Cdebt refinancing operations and planned capital injections into Bulgarian Energy Holding and the Bulgarian Development Bank\u201D</em> — specifically <strong>BGN 4 bn</strong> (≈<strong>€2,045 m</strong>) into BDB and <strong>BGN 1.5 bn</strong> (≈<strong>€767 m</strong>) into BEH. IDES warns: if these injections are statistically reclassified, the deficit may significantly exceed 3% of GDP.",
+  'why.04p5': 'This is not a country in crisis. But it is also not a country on a path that holds up to stress tests for sustainability.',
   'why.cl1': '100,000 people did not take to the streets to demand more money. They took to the streets to demand <strong>different decisions with the money they already pay</strong>.',
-  'why.cl2': "This analysis covers the <strong>draft 2026 State Budget Bill</strong>, introduced on 3 November 2025 by the previous government and withdrawn under civic pressure following the protests. The next draft is expected from the incoming government — and the analysis of it will follow the same framework.",
+  'why.cl2': "Six months later, the answer still isn't here. The next priorities depend on the new government — but what brought people to the streets on 1 December did not vanish with the withdrawal of the draft law.",
+  'why.cl3': 'Expect the new budget. And criticism of it.',
+  'why.cl4': '',
   'src.eyebrow': 'Sources & methodology',
   'src.h2': 'What lies behind these numbers',
   'src.primaryH': 'Primary sources',
   'src.analysisH': 'Analysis & commentary',
+  'src.morePrimaryH': 'Additional primary sources',
+  'src.moreToggle': 'See all sources (8)',
   'src.openAria': 'Open',
   'src.p1': 'Council of Ministers — <strong>Draft 2026 State Budget Bill</strong>',
   'src.p2': 'Fiscal Council of the Republic of Bulgaria — 2026 opinion',
@@ -929,7 +1033,7 @@ const T = { en: {
   'src.dlCta': 'Download .xlsx',
   'src.contactH': 'Author and contact',
   'src.contactP': 'This site is an independent civic analysis. The goal is for the numbers to be verifiable and the conclusions open to debate. If you find an error or want to contribute, write directly.',
-  'src.cName': 'Aleksey Ivanov',
+  'src.cName': '[Name Surname]',
   'src.cByline': "Student in the IB Diploma program at the Anglo-American School of Sofia (AAS), with dual Bulgarian-American citizenship. Focus: economic policy and public finance.",
   'src.licH': 'License',
   'src.licP': 'The entire analysis, data and visualizations are published under a <strong>Creative Commons Attribution 4.0 (CC BY 4.0)</strong> license. You are free to cite, reprint, embed or transform the content with attribution to the source.',
@@ -1024,16 +1128,34 @@ function setLang(l){
 
   function fmtPct(v){ return LANG === 'en' ? v.toFixed(1) : v.toFixed(1).replace('.', ','); }
 
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  function svgText(cls, x, y, txt){
+    const t = document.createElementNS(SVG_NS, 'text');
+    t.setAttribute('class', cls);
+    t.setAttribute('x', x);
+    t.setAttribute('y', y);
+    t.setAttribute('text-anchor', 'middle');
+    t.setAttribute('dominant-baseline', 'middle');
+    t.textContent = txt;
+    return t;
+  }
   function showCenter(i){
     const seg = segments[i];
     const pct = fmtPct((seg.value/total)*100);
-    center.innerHTML = `
-      <div class="dc-pct">${pct}%</div>
-      <div class="dc-lbl" style="margin-top:6px">${tSeg(seg,'label')}</div>
-      <div class="dc-lbl mono" style="margin-top:6px;font-size:12px;color:var(--text-dim)">${fmtNum(seg.value)} ${_s('thouEur')}</div>`;
+    center.replaceChildren(
+      svgText('dc-pct', 250, 235, `${pct}%`),
+      svgText('dc-lbl', 250, 282, tSeg(seg,'label')),
+      svgText('dc-sub mono', 250, 308, `${fmtNum(seg.value)} ${_s('thouEur')}`)
+    );
   }
   function resetCenter(){
-    center.innerHTML = `<div class="dc-title">${_s('centerTitle')}</div><div class="dc-sub">${_s('centerSub')}</div><div class="dc-hint">${_s('centerHint')}</div>`;
+    const hint = svgText('dc-hint', 250, 310, _s('centerHint'));
+    hint.id = 'dc-hint';
+    center.replaceChildren(
+      svgText('dc-num',  250, 240, _s('centerNum')),
+      svgText('dc-lbl',  250, 280, _s('centerLbl')),
+      hint
+    );
   }
   function dimOthers(i){
     paths.forEach((p,j)=>p.classList.toggle('dim', i>=0 && j!==i));
@@ -1047,6 +1169,7 @@ function setLang(l){
     const pct = fmtPct((seg.value/total)*100);
     document.getElementById('sdDot').style.background = seg.color;
     document.getElementById('sdName').textContent = tSeg(seg,'label');
+    document.getElementById('sdFlag').textContent = seg.flag ? _s('flagFull') : '';
     document.getElementById('sdPct').textContent = pct + '%';
     document.getElementById('sdVal').textContent = fmtNum(seg.value);
     document.getElementById('sdContext').textContent = tSeg(seg,'context');
@@ -1084,6 +1207,7 @@ function setLang(l){
       li.innerHTML = `
         <span class="bd-dot" style="background:${seg.color}"></span>
         <span class="bd-name">${tSeg(seg,'label')}</span>
+        <span class="bd-flag">${seg.flag ? _s('flagShort') : ''}</span>
         <span class="bd-pct">${pct}%</span>`;
       li.addEventListener('mouseenter', ()=>{ if (pinnedIndex < 0){ dimOthers(i); showCenter(i); } });
       li.addEventListener('mouseleave', ()=>{ if (pinnedIndex < 0){ dimOthers(-1); resetCenter(); } });
@@ -1106,6 +1230,7 @@ function setLang(l){
     const i = pinnedIndex;
     const seg = segments[i];
     document.getElementById('sdName').textContent = tSeg(seg,'label');
+    document.getElementById('sdFlag').textContent = seg.flag ? _s('flagFull') : '';
     document.getElementById('sdContext').textContent = tSeg(seg,'context');
     document.getElementById('sdVal').textContent = fmtNum(seg.value);
     document.getElementById('sdPct').textContent = fmtPct((seg.value/total)*100) + '%';
@@ -1126,7 +1251,8 @@ function setLang(l){
     const W = wrap.clientWidth, H = wrap.clientHeight;
     const compact = W < 480;
     PAD.r = compact ? 24 : 72; // reserve room for the 2026 endpoint label on desktop
-    PAD.b = compact ? 56 : 32; // and below the endpoint when stacked on mobile
+    PAD.t = compact ? 48 : 24; // on mobile the endpoint label sits above the dot — reserve top room
+    PAD.b = compact ? 32 : 32;
     const iW = W - PAD.l - PAD.r, iH = H - PAD.t - PAD.b;
     const minV = 14, maxV = 32, n = debtData.length;
     const xOf = i => PAD.l + (i/(n-1))*iW;
@@ -1211,9 +1337,12 @@ function setLang(l){
     const label = document.createElementNS('http://www.w3.org/2000/svg','text');
     label.setAttribute('class','debt-endpoint-label');
     if (compact){
-      label.setAttribute('x', ex + 4);
-      label.setAttribute('y', ey + 26);
-      label.setAttribute('text-anchor','end');
+      // Anchor the label ABOVE the red dot so it never overlaps the chart line.
+      // The right edge of the chart is tight, so shift x left a bit to keep the centered text inside the SVG.
+      const shiftX = Math.min(0, (W - 4) - (ex + 30)); // negative if we'd overflow past right edge
+      label.setAttribute('x', ex + shiftX);
+      label.setAttribute('y', ey - 26);
+      label.setAttribute('text-anchor','middle');
     } else {
       label.setAttribute('x', ex + 10);
       label.setAttribute('y', ey);
@@ -1308,6 +1437,16 @@ function setLang(l){
   }
 })();
 
+// ════════════════ SOURCES <details> a11y sync ════════════════
+(function sourcesA11y(){
+  const det = document.querySelector('.sources-more');
+  if (!det) return;
+  const sum = det.querySelector('summary');
+  const sync = () => sum.setAttribute('aria-expanded', det.open ? 'true' : 'false');
+  sync();
+  det.addEventListener('toggle', sync);
+})();
+
 // ════════════════ CHATBOT ════════════════
 (function chatbot(){
   const fab = document.getElementById('cbFab');
@@ -1325,13 +1464,13 @@ function setLang(l){
       foot:'Powered by Claude · отговорите може да съдържат грешки',
       greeting:'Здравей! Питай ме за Бюджет 2026, протестите от 1 декември или фискалната политика на България.',
       suggestions:[
-        'Кои са най-големите пера в бюджета?',
-        'Защо се удвои дългът за 4 години?',
-        'Какво е МВР, МОН и НСО?',
-        'Как България се сравнява с други страни от ЕС?'
+        'Защо протестираха хората?',
+        'Какво е МВР и защо е голямо?',
+        'Колко плащам аз от тези пари?',
+        'Какво следва?'
       ],
       error:'Грешка при свързване. Опитай отново след малко.',
-      rateLimit:'Прекалено много въпроси. Опитай след минута.'
+      rateLimit:'Прекалено много въпроси. Опитай отново след малко.'
     },
     en: {
       title:'Ask about the budget',
@@ -1340,13 +1479,13 @@ function setLang(l){
       foot:'Powered by Claude · responses may contain errors',
       greeting:"Hi! Ask me about Budget 2026, the 1 December protests, or Bulgarian fiscal policy.",
       suggestions:[
-        'What are the biggest spending items?',
-        'Why did public debt double in 4 years?',
-        'What are МВР, МОН, and НСО?',
-        'How does Bulgaria compare to other EU countries?'
+        'Why did people protest?',
+        'What is МВР and why is it so big?',
+        'How much of this comes from my taxes?',
+        'What happens next?'
       ],
       error:'Connection error. Try again in a moment.',
-      rateLimit:'Too many questions. Try again in a minute.'
+      rateLimit:'Too many questions. Try again in a moment.'
     }
   };
 
