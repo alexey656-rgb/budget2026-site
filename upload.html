@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Качване и преглед на файл — Бюджет 2026</title>
+<meta name="description" content="Локален преглед на файл в браузъра — изображения, PDF и текст. Файлът не се качва никъде.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0b0b0d;
+  --surface:#15161a;
+  --surface-2:#1d1f24;
+  --border:rgba(255,255,255,.08);
+  --border-strong:rgba(255,255,255,.16);
+  --text:#f4f3ee;
+  --text-muted:#9ca0a8;
+  --text-dim:#6b6f76;
+  --accent:#e0a52e;
+  --accent-dim:rgba(224,165,46,.14);
+  --accent-border:rgba(224,165,46,.32);
+  --crisis:#e05555;
+  --crisis-dim:rgba(224,85,85,.12);
+  --serif:'Source Serif 4',Georgia,serif;
+  --sans:'Inter',-apple-system,'Helvetica Neue',sans-serif;
+  --max:1180px;
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important}
+}
+html{scroll-padding-top:64px}
+body{background:var(--bg);color:var(--text);font-family:var(--serif);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;min-height:100vh}
+a{color:inherit}
+.eyebrow{font-family:var(--sans);font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.mono{font-family:var(--sans);font-variant-numeric:tabular-nums}
+.muted{color:var(--text-muted)}
+
+nav.top{
+  position:fixed;top:0;left:0;right:0;z-index:100;height:56px;
+  background:rgba(11,11,13,.85);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;
+}
+.brand{font-family:var(--sans);font-size:13px;font-weight:600;letter-spacing:.04em;text-decoration:none}
+.brand span{color:var(--accent);margin-right:8px}
+.back-link{font-family:var(--sans);font-size:12px;color:var(--text-muted);text-decoration:none;padding:6px 12px;border-radius:4px;transition:color .15s,background .15s}
+.back-link:hover{color:var(--text);background:rgba(255,255,255,.04)}
+
+main{padding:112px 28px 96px}
+.wrap{max-width:var(--max);margin:0 auto}
+h1{font-family:var(--serif);font-weight:600;letter-spacing:-.01em;line-height:1.15;font-size:clamp(32px,4vw,46px);margin-top:14px}
+p.lede{max-width:62ch;color:var(--text-muted);margin-top:18px;font-size:18px}
+
+.dropzone{
+  margin-top:40px;
+  border:1.5px dashed var(--border-strong);
+  border-radius:8px;
+  background:var(--surface);
+  padding:56px 28px;
+  text-align:center;
+  transition:border-color .18s,background .18s;
+  cursor:pointer;
+}
+.dropzone:hover,.dropzone:focus-visible{border-color:var(--accent-border);background:var(--surface-2);outline:none}
+.dropzone.drag{border-color:var(--accent);background:var(--accent-dim)}
+.dropzone .icon{font-family:var(--sans);font-size:32px;color:var(--accent);margin-bottom:12px;line-height:1}
+.dropzone .primary{font-family:var(--sans);font-size:15px;font-weight:600;color:var(--text)}
+.dropzone .secondary{font-family:var(--sans);font-size:13px;color:var(--text-muted);margin-top:6px}
+.dropzone input[type=file]{position:absolute;left:-9999px;opacity:0}
+
+.toolbar{display:flex;gap:10px;align-items:center;margin-top:20px;flex-wrap:wrap;font-family:var(--sans);font-size:13px}
+.btn{
+  background:var(--surface-2);border:1px solid var(--border-strong);color:var(--text);
+  padding:8px 14px;border-radius:4px;cursor:pointer;font:inherit;
+  transition:border-color .15s,background .15s,color .15s;
+}
+.btn:hover{border-color:var(--accent-border);color:var(--accent)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+
+.meta{
+  margin-top:24px;font-family:var(--sans);font-size:13px;
+  display:grid;grid-template-columns:auto 1fr;gap:8px 18px;
+  padding:16px 18px;background:var(--surface);border:1px solid var(--border);border-radius:6px;
+}
+.meta dt{color:var(--text-dim);font-weight:500}
+.meta dd{color:var(--text);overflow-wrap:anywhere}
+
+.preview{
+  margin-top:24px;border:1px solid var(--border);border-radius:8px;background:var(--surface);
+  min-height:280px;display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.preview.empty{color:var(--text-dim);font-family:var(--sans);font-size:13px;padding:40px 20px;text-align:center}
+.preview img{max-width:100%;max-height:80vh;display:block}
+.preview iframe{width:100%;height:80vh;border:0;background:#fff}
+.preview pre{
+  width:100%;max-height:70vh;overflow:auto;padding:20px 22px;margin:0;
+  font-family:'SF Mono',Menlo,Consolas,monospace;font-size:13px;line-height:1.55;
+  color:var(--text);background:transparent;white-space:pre-wrap;word-break:break-word;
+}
+.preview .unsupported{font-family:var(--sans);font-size:14px;color:var(--text-muted);padding:32px 20px;text-align:center}
+
+.notice{
+  margin-top:36px;padding:14px 18px;border-left:2px solid var(--accent);background:var(--accent-dim);
+  font-family:var(--sans);font-size:13px;color:var(--text-muted);border-radius:0 4px 4px 0;
+}
+.notice strong{color:var(--text);font-weight:600}
+
+@media(max-width:720px){
+  nav.top{padding:0 16px}
+  main{padding:96px 16px 64px}
+  .dropzone{padding:40px 18px}
+  .meta{grid-template-columns:1fr}
+  .meta dt{color:var(--text-dim);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+}
+</style>
+</head>
+<body>
+
+<nav class="top">
+  <a class="brand" href="index.html"><span>●</span>Бюджет 2026</a>
+  <a class="back-link" href="index.html">← Назад</a>
+</nav>
+
+<main>
+  <div class="wrap">
+    <span class="eyebrow">Инструмент</span>
+    <h1>Качване и преглед на файл</h1>
+    <p class="lede">Изберете файл от вашия компютър, за да го прегледате тук в браузъра. Поддържат се изображения, PDF и текстови файлове. Файлът остава локално — нищо не се изпраща към сървър.</p>
+
+    <label class="dropzone" id="dropzone" tabindex="0" aria-label="Изберете файл или го пуснете тук">
+      <div class="icon" aria-hidden="true">↑</div>
+      <div class="primary">Пуснете файл тук или щракнете, за да изберете</div>
+      <div class="secondary">Изображения · PDF · TXT, CSV, JSON, MD · до 50 MB</div>
+      <input type="file" id="fileInput" accept="image/*,application/pdf,text/*,.csv,.json,.md,.log">
+    </label>
+
+    <div class="toolbar">
+      <button type="button" class="btn" id="clearBtn" disabled>Изчисти</button>
+      <button type="button" class="btn" id="downloadBtn" disabled>Изтегли</button>
+    </div>
+
+    <dl class="meta" id="meta" hidden>
+      <dt>Име</dt><dd id="m-name">—</dd>
+      <dt>Тип</dt><dd id="m-type">—</dd>
+      <dt>Размер</dt><dd id="m-size">—</dd>
+      <dt>Променен</dt><dd id="m-modified">—</dd>
+    </dl>
+
+    <div class="preview empty" id="preview" aria-live="polite">
+      Все още няма избран файл.
+    </div>
+
+    <div class="notice">
+      <strong>Поверителност:</strong> прегледът става изцяло в браузъра ви чрез <span class="mono">FileReader</span> и обектни URL-и. Файлът не напуска устройството ви.
+    </div>
+  </div>
+</main>
+
+<script>
+(function(){
+  const MAX_BYTES = 50 * 1024 * 1024;
+  const dropzone = document.getElementById('dropzone');
+  const input = document.getElementById('fileInput');
+  const preview = document.getElementById('preview');
+  const meta = document.getElementById('meta');
+  const mName = document.getElementById('m-name');
+  const mType = document.getElementById('m-type');
+  const mSize = document.getElementById('m-size');
+  const mModified = document.getElementById('m-modified');
+  const clearBtn = document.getElementById('clearBtn');
+  const downloadBtn = document.getElementById('downloadBtn');
+  let currentUrl = null;
+  let currentFile = null;
+
+  function fmtSize(bytes){
+    if(bytes < 1024) return bytes + ' B';
+    if(bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+    if(bytes < 1024*1024*1024) return (bytes/(1024*1024)).toFixed(2) + ' MB';
+    return (bytes/(1024*1024*1024)).toFixed(2) + ' GB';
+  }
+
+  function fmtDate(ts){
+    if(!ts) return '—';
+    try{ return new Date(ts).toLocaleString('bg-BG'); }
+    catch(e){ return new Date(ts).toISOString(); }
+  }
+
+  function reset(){
+    if(currentUrl){ URL.revokeObjectURL(currentUrl); currentUrl = null; }
+    currentFile = null;
+    preview.innerHTML = 'Все още няма избран файл.';
+    preview.classList.add('empty');
+    meta.hidden = true;
+    clearBtn.disabled = true;
+    downloadBtn.disabled = true;
+    input.value = '';
+  }
+
+  function render(file){
+    if(currentUrl){ URL.revokeObjectURL(currentUrl); currentUrl = null; }
+    currentFile = file;
+    preview.classList.remove('empty');
+    preview.innerHTML = '';
+
+    mName.textContent = file.name;
+    mType.textContent = file.type || 'неизвестен';
+    mSize.textContent = fmtSize(file.size);
+    mModified.textContent = fmtDate(file.lastModified);
+    meta.hidden = false;
+    clearBtn.disabled = false;
+    downloadBtn.disabled = false;
+
+    const type = file.type || '';
+    const name = file.name.toLowerCase();
+    const isText = type.startsWith('text/') || /\.(txt|csv|json|md|log|xml|yml|yaml|js|css|html)$/i.test(name);
+
+    if(type.startsWith('image/')){
+      currentUrl = URL.createObjectURL(file);
+      const img = document.createElement('img');
+      img.alt = file.name;
+      img.src = currentUrl;
+      preview.appendChild(img);
+    } else if(type === 'application/pdf' || /\.pdf$/i.test(name)){
+      currentUrl = URL.createObjectURL(file);
+      const frame = document.createElement('iframe');
+      frame.title = file.name;
+      frame.src = currentUrl;
+      preview.appendChild(frame);
+    } else if(isText){
+      const reader = new FileReader();
+      reader.onload = function(){
+        const pre = document.createElement('pre');
+        pre.textContent = String(reader.result).slice(0, 500000);
+        preview.appendChild(pre);
+      };
+      reader.onerror = function(){
+        showUnsupported('Не успях да прочета файла.');
+      };
+      reader.readAsText(file);
+    } else {
+      showUnsupported('Този тип файл не може да бъде показан тук, но можете да го изтеглите.');
+    }
+  }
+
+  function showUnsupported(msg){
+    const div = document.createElement('div');
+    div.className = 'unsupported';
+    div.textContent = msg;
+    preview.appendChild(div);
+  }
+
+  function handleFile(file){
+    if(!file) return;
+    if(file.size > MAX_BYTES){
+      reset();
+      preview.classList.remove('empty');
+      preview.innerHTML = '';
+      showUnsupported('Файлът е по-голям от 50 MB. Изберете по-малък файл.');
+      return;
+    }
+    render(file);
+  }
+
+  input.addEventListener('change', function(e){
+    handleFile(e.target.files && e.target.files[0]);
+  });
+
+  dropzone.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); input.click(); }
+  });
+
+  ['dragenter','dragover'].forEach(function(evt){
+    dropzone.addEventListener(evt, function(e){
+      e.preventDefault(); e.stopPropagation();
+      dropzone.classList.add('drag');
+    });
+  });
+  ['dragleave','drop'].forEach(function(evt){
+    dropzone.addEventListener(evt, function(e){
+      e.preventDefault(); e.stopPropagation();
+      if(evt === 'dragleave' && e.target !== dropzone) return;
+      dropzone.classList.remove('drag');
+    });
+  });
+  dropzone.addEventListener('drop', function(e){
+    const dt = e.dataTransfer;
+    if(dt && dt.files && dt.files.length){
+      handleFile(dt.files[0]);
+    }
+  });
+
+  clearBtn.addEventListener('click', reset);
+
+  downloadBtn.addEventListener('click', function(){
+    if(!currentFile) return;
+    const url = URL.createObjectURL(currentFile);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = currentFile.name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  });
+
+  window.addEventListener('beforeunload', function(){
+    if(currentUrl) URL.revokeObjectURL(currentUrl);
+  });
+})();
+</script>
+</body>
+</html>
